@@ -193,8 +193,8 @@ p { margin: 0 0 var(--ss-space-3); max-width: 70ch; }
 }
 .panel[hidden] { display: none; }
 .panel.enter { animation: panelIn .55s var(--ease); }
-.panel .big-icon { position: absolute; right: -24px; bottom: -24px; width: 220px; height: 220px; opacity: .14; }
-.panel .big-icon * { stroke: var(--ss-brass); stroke-width: 1.2; }
+.panel .big-icon { position: absolute; right: 16px; bottom: 16px; width: 120px; height: 120px; opacity: .14; }
+.panel .big-icon * { stroke: var(--ss-brass); stroke-width: 1.6; }
 .panel h3 { font-size: 34px; line-height: 42px; margin-bottom: var(--ss-space-4); max-width: 18ch; }
 .panel .lead { font-size: 20px; line-height: 32px; max-width: 46ch; }
 .callout { background: var(--ss-cream); border-left: 4px solid var(--ss-brass); padding: var(--ss-space-4); margin-top: var(--ss-space-5); border-radius: 0 var(--ss-radius-card) var(--ss-radius-card) 0; max-width: 56ch; position: relative; z-index: 1; }
