@@ -199,6 +199,11 @@ p { margin: 0 0 var(--ss-space-3); max-width: 70ch; }
 .panel .lead { font-size: 20px; line-height: 32px; max-width: 46ch; }
 .callout { background: var(--ss-cream); border-left: 4px solid var(--ss-brass); padding: var(--ss-space-4); margin-top: var(--ss-space-5); border-radius: 0 var(--ss-radius-card) var(--ss-radius-card) 0; max-width: 56ch; position: relative; z-index: 1; }
 .callout p { margin: 0; }
+/* Shaded box and its icon in one row (Ken 2026-12-04). site.js sizes the icon to the box's height and lines the drawn
+   shape's top and bottom up with the box's edges; these are the sizes without it. */
+.panel-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--ss-space-5); margin-top: var(--ss-space-5); }
+.panel-foot .callout { margin-top: 0; flex: 0 1 56ch; }
+.panel .panel-foot .big-icon { position: static; flex: none; width: 120px; height: 120px; max-width: 160px; max-height: 160px; overflow: visible; margin-right: var(--ss-space-4); }
 .text-link { font-weight: 700; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
 .text-link::after { content: "\2192"; transition: transform .3s var(--ease); }
 .text-link:hover::after { transform: translateX(4px); }
@@ -403,6 +408,7 @@ p { margin: 0 0 var(--ss-space-3); max-width: 70ch; }
   .stop { display: none; }
   .blank input { width: 100%; margin: 2px 0 6px; font-size: 19px; }
   .letter-foot { flex-direction: column; align-items: stretch; text-align: center; }
+  .panel .panel-foot .big-icon { display: none; }   /* no room beside the box on a phone */
 }
 @media (prefers-reduced-motion: reduce) {
   .letter-wrap, .corner, .ps, .letter-done, .send.is-sending .send-arrow, .done-mark circle, .done-mark path { animation: none; stroke-dashoffset: 0; }
