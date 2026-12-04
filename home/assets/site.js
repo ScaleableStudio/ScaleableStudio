@@ -9,6 +9,29 @@
   /* year */
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
+  /* panel icons beside a shaded box: as tall as the box, with the drawn shape's top and bottom on the box's edges
+     (Ken 2026-12-04). Without this script the icon keeps its CSS size, centred beside the box. */
+  var feet = document.querySelectorAll('.panel-foot');
+  function fitFoot(foot) {
+    var box = foot.querySelector('.callout'), icon = foot.querySelector('.big-icon');
+    if (!box || !icon || icon.offsetParent === null) return;           // hidden tab or phone layout
+    var h = Math.round(box.getBoundingClientRect().height);
+    if (!h || Math.abs(h - (foot._h || 0)) < 1) return;
+    foot._h = h;
+    var y0 = Infinity, y1 = -Infinity;                                 // drawn shape in the 40-unit viewBox
+    icon.querySelectorAll('path, rect').forEach(function (s) { var b = s.getBBox(); y0 = Math.min(y0, b.y); y1 = Math.max(y1, b.y + b.height); });
+    var k = 40 / (y1 - y0), cy = (y0 + y1) / 2;
+    icon.style.width = icon.style.height = h + 'px';
+    icon.style.transform = 'translateY(' + (-(cy * h / 40 - h / 2) * k).toFixed(1) + 'px) scale(' + k.toFixed(3) + ')';
+  }
+  function fitAll() { feet.forEach(fitFoot); }
+  if (feet.length) {
+    if ('ResizeObserver' in window) { var ro = new ResizeObserver(fitAll); feet.forEach(function (f) { ro.observe(f.querySelector('.callout')); }); }
+    window.addEventListener('resize', fitAll);
+    document.querySelectorAll('[role="tab"]').forEach(function (t) { t.addEventListener('click', function () { setTimeout(fitAll, 0); }); });
+    fitAll();
+  }
+
   /* frame corners draw once the page has settled */
   requestAnimationFrame(function () { setTimeout(function () { document.body.classList.add('is-ready'); }, 150); });
 
