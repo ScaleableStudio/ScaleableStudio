@@ -414,3 +414,15 @@ p { margin: 0 0 var(--ss-space-3); max-width: 70ch; }
   .letter-wrap, .corner, .ps, .letter-done, .send.is-sending .send-arrow, .done-mark circle, .done-mark path { animation: none; stroke-dashoffset: 0; }
   .letter-wrap { transform: none; }
 }
+
+/* Legal pages (/legal/, built by tools/build-legal.js; Ken 2026-12-08). Site tokens only. */
+.legal-section { padding-top: var(--ss-space-6); }
+.legal-body { max-width: 820px; }
+.legal-body h2 { font-family: var(--ss-font-heading); font-weight: 400; font-size: 26px; line-height: 34px; margin: var(--ss-space-6) 0 var(--ss-space-3); }
+.legal-body .meta { color: var(--ss-navy); opacity: .8; margin-top: 0; }
+.legal-body ul { padding-left: 1.3em; }
+.legal-body li { margin-bottom: var(--ss-space-2); }
+.legal-body table { border-collapse: collapse; width: 100%; margin: var(--ss-space-4) 0; font-size: 16px; line-height: 24px; background: var(--ss-white); }
+.legal-body th, .legal-body td { border: 1px solid var(--tint-navy); padding: var(--ss-space-2) var(--ss-space-3); text-align: left; vertical-align: top; }
+.legal-body th { background: var(--ss-label); }
+@media (max-width: 640px) { .legal-body table { display: block; overflow-x: auto; } }
