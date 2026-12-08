@@ -1,0 +1,20 @@
+{
+  "_about": "Legal pages on scalablestudio.online (Ken 2026-12-08: post all legal pages now, not the Domain Store itself). build-legal.js reads the approved pages from the masters repo (PR #1, merge 960c781) and wraps their <main> in the site template.",
+  "source_dir": "../masters/02_LLC/_Drafts/SS_DOMAIN_STORE_LEGAL_PAGES_V1",
+  "template": "home/contact/index.html",
+  "site": "https://scalablestudio.online",
+  "hub_path": "legal",
+  "store_path": "legal/domain-store",
+  "published": "December 8, 2026",
+  "published_iso": "2026-12-08",
+  "contact": "ops@scalablestudio.online",
+  "pages": [
+    { "file": "SS_DOMAIN_STORE_TERMS_OF_USE_V1.html", "slug": "terms-of-use", "old_url": "/legal/terms-of-use" },
+    { "file": "SS_DOMAIN_STORE_PRIVACY_POLICY_V1.html", "slug": "privacy-policy", "old_url": "/legal/privacy-policy" },
+    { "file": "SS_DOMAIN_PURCHASE_TERMS_V1.html", "slug": "domain-purchase-terms", "old_url": "/legal/domain-purchase-terms" },
+    { "file": "SS_DOMAIN_STORE_DISCLAIMER_V1.html", "slug": "disclaimer", "old_url": "/legal/disclaimer" },
+    { "file": "SS_DOMAIN_STORE_COOKIE_NOTICE_V1.html", "slug": "cookie-notice", "old_url": "/legal/cookie-notice" },
+    { "file": "SS_DOMAIN_STORE_ACCESSIBILITY_STATEMENT_V1.html", "slug": "accessibility", "old_url": "/legal/accessibility" }
+  ],
+  "footer_pages": ["home/index.html", "home/contact/index.html", "home/about/index.html", "home/404.html"]
+}
