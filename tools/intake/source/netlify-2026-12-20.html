@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Intake — AI Brand Audit</title>
+<style>
+  :root {
+    --ivory:   #FAF6EE;
+    --ivory-d: #F3ECDD;
+    --page:    #EDEAE2;
+    --ink:     #20201E;
+    --ink-s:   #4A4843;
+    --ink-f:   #86837B;
+    --gold:    #B08D2E;
+    --gold-d:  #8A6D1F;
+    --rule:    #D8CEB8;
+    --white:   #FFFFFF;
+    --err:     #A33B2E;
+    --err-bg:  #FBF0EE;
+    --ok:      #4A7C59;
+    --serif:   Georgia, 'Times New Roman', serif;
+    --sans:    -apple-system, BlinkMacSystemFont, 'Segoe UI', Calibri, Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── SHELL ─────────────────────────────────────── */
+  .shell {
+    display: grid;
+    grid-template-columns: 264px 1fr;
+    min-height: 100vh;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  /* ── CONTENTS RAIL ─────────────────────────────── */
+  .rail {
+    background: var(--ink);
+    color: var(--ivory);
+    padding: 36px 0 40px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .rail-brand {
+    padding: 0 28px 22px;
+    border-bottom: 1px solid rgba(216,206,184,0.18);
+    margin-bottom: 22px;
+  }
+  .rail-brand .eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .rail-brand .byline {
+    font-size: 11px;
+    font-style: italic;
+    color: rgba(250,246,238,0.55);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .rail-brand h1 {
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: normal;
+    line-height: 1.25;
+    color: var(--ivory);
+  }
+  .rail-label {
+    padding: 0 28px;
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-f);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .rail-list { list-style: none; }
+  .rail-item {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 28px;
+    font-size: 13px;
+    color: rgba(250,246,238,0.42);
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    transition: color 0.18s, background 0.18s;
+    border-left: 2px solid transparent;
+  }
+  .rail-item:hover { color: rgba(250,246,238,0.78); }
+  .rail-item:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+  .rail-item .num {
+    font-family: var(--serif);
+    font-size: 11px;
+    color: var(--ink-f);
+    min-width: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rail-item.done { color: rgba(250,246,238,0.62); }
+  .rail-item.done .num { color: var(--gold-d); }
+  .rail-item.current {
+    color: var(--ivory);
+    border-left-color: var(--gold);
+    background: rgba(176,141,46,0.09);
+  }
+  .rail-item.current .num { color: var(--gold); }
+  .rail-item.current .txt { font-weight: 600; }
+
+  .rail-foot {
+    margin-top: 26px;
+    padding: 18px 28px 0;
+    border-top: 1px solid rgba(216,206,184,0.18);
+    font-size: 11.5px;
+    color: rgba(250,246,238,0.45);
+    line-height: 1.55;
+  }
+  .rail-foot strong { color: rgba(250,246,238,0.72); font-weight: 600; }
+
+  /* ── MAIN ──────────────────────────────────────── */
+  .main {
+    background: var(--ivory);
+    padding: 0 0 90px;
+    min-width: 0;
+  }
+  .main-inner { max-width: 660px; margin: 0 auto; padding: 0 40px; }
+
+  /* ── PROGRESS ──────────────────────────────────── */
+  .prog-wrap {
+    position: sticky;
+    top: 0;
+    background: var(--ivory);
+    z-index: 20;
+    padding: 22px 0 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .prog-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-f);
+    margin-bottom: 9px;
+    font-weight: 600;
+  }
+  .prog-track {
+    height: 2px;
+    background: var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+  .prog-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--gold);
+    width: 0%;
+    transition: width 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── RESUME BANNER ─────────────────────────────── */
+  .resume {
+    display: none;
+    margin: 22px 0 0;
+    padding: 15px 18px;
+    background: var(--ivory-d);
+    border-left: 3px solid var(--gold);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .resume.show { display: block; }
+  .resume strong { display: block; margin-bottom: 3px; font-size: 14px; }
+  .resume button {
+    background: none;
+    border: none;
+    color: var(--gold-d);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-family: inherit;
+    padding: 0;
+    margin-top: 6px;
+  }
+
+  /* ── STEP ──────────────────────────────────────── */
+  .step { display: none; padding-top: 40px; }
+  .step.active { display: block; animation: rise 0.32s ease-out; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(7px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .step-head { margin-bottom: 34px; }
+  .step-head .part {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-d);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .step-head h2 {
+    font-family: var(--serif);
+    font-size: 33px;
+    font-weight: normal;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    margin-bottom: 11px;
+  }
+  .step-head p {
+    font-size: 15px;
+    color: var(--ink-s);
+    line-height: 1.62;
+  }
+
+  /* ── QUESTION ──────────────────────────────────── */
+  .q { margin-bottom: 30px; }
+  .q > label, .q-label {
+    display: block;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 5px;
+    line-height: 1.4;
+  }
+  .hint {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-s);
+    line-height: 1.55;
+    margin-bottom: 9px;
+  }
+  .opt {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-f);
+    font-weight: 600;
+    margin-left: 7px;
+  }
+
+  input[type="text"], input[type="email"], input[type="url"], textarea, select {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 11px 13px;
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input[type="text"]:focus, input[type="email"]:focus, input[type="url"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(176,141,46,0.13);
+  }
+  textarea { resize: vertical; min-height: 86px; line-height: 1.6; }
+  textarea.tall { min-height: 132px; }
+  input.err, textarea.err { border-color: var(--err); box-shadow: 0 0 0 3px rgba(163,59,46,0.1); }
+
+  .stack > * + * { margin-top: 9px; }
+
+  /* ── CHOICE ────────────────────────────────────── */
+  .choices { display: flex; flex-direction: column; gap: 9px; }
+  .choices.row { flex-direction: row; flex-wrap: wrap; gap: 10px; }
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px 15px;
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 14.5px;
+    line-height: 1.5;
+    transition: border-color 0.15s, background 0.15s;
+    font-weight: normal;
+  }
+  .choices.row .choice { flex: 0 1 auto; padding: 10px 17px; align-items: center; }
+  .choice:hover { border-color: var(--gold); }
+  .choice input { margin-top: 3px; accent-color: var(--gold-d); flex-shrink: 0; }
+  .choices.row .choice input { margin-top: 0; }
+  .choice:has(input:checked) {
+    border-color: var(--gold-d);
+    background: var(--ivory-d);
+  }
+  .choice .c-main { font-weight: 600; display: block; }
+  .choice .c-sub { color: var(--ink-s); font-size: 13px; display: block; margin-top: 2px; }
+
+  /* ── WORD BANK ─────────────────────────────────── */
+  .bank { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 11px; }
+  .bank label {
+    padding: 7px 14px;
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 100px;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.14s;
+    user-select: none;
+    font-weight: normal;
+  }
+  .bank label:hover { border-color: var(--gold); }
+  .bank input { position: absolute; opacity: 0; pointer-events: none; }
+  .bank label:has(input:checked) {
+    background: var(--ink);
+    color: var(--ivory);
+    border-color: var(--ink);
+  }
+  .bank label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* ── SCALE ─────────────────────────────────────── */
+  .scale { display: flex; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+  .scale label {
+    flex: 1;
+    text-align: center;
+    padding: 11px 5px;
+    font-size: 12.5px;
+    cursor: pointer;
+    background: var(--white);
+    border-right: 1px solid var(--rule);
+    transition: background 0.14s, color 0.14s;
+    line-height: 1.35;
+    font-weight: normal;
+  }
+  .scale label:last-child { border-right: none; }
+  .scale input { position: absolute; opacity: 0; pointer-events: none; }
+  .scale label:has(input:checked) { background: var(--ink); color: var(--ivory); font-weight: 600; }
+
+  /* ── GRID TABLE ────────────────────────────────── */
+  .gt { border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+  .gt-head, .gt-row { display: grid; gap: 0; }
+  .gt-head {
+    background: var(--ink);
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ivory);
+    font-weight: 600;
+  }
+  .gt-head > span { padding: 9px 11px; }
+  .gt-row { border-top: 1px solid var(--rule); }
+  .gt-row:first-of-type { border-top: none; }
+  .gt-row > * { padding: 7px 8px; border-right: 1px solid var(--rule); }
+  .gt-row > *:last-child { border-right: none; }
+  .gt-role {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-s);
+    background: var(--ivory-d);
+  }
+  .gt-row input[type="text"] { border: none; padding: 7px 6px; font-size: 13.5px; background: transparent; }
+  .gt-row input[type="text"]:focus { box-shadow: inset 0 0 0 2px rgba(176,141,46,0.3); border-radius: 1px; }
+  .c4 { grid-template-columns: 1.25fr 1.1fr 0.85fr 1.5fr; }
+  .c3 { grid-template-columns: 1.2fr 1fr 0.9fr 1fr; }
+  .c2 { grid-template-columns: 1fr 1.5fr; }
+  .tone-row { grid-template-columns: 1fr 2fr; }
+
+  /* ── MODULE ────────────────────────────────────── */
+  .mod { margin-top: 22px; border: 1px dashed var(--rule); border-radius: 2px; overflow: hidden; }
+  .mod-toggle {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 16px;
+    cursor: pointer;
+    background: var(--ivory-d);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--gold-d);
+    user-select: none;
+  }
+  .mod-toggle input { accent-color: var(--gold-d); }
+  .mod-tag {
+    font-size: 9.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    background: var(--gold-d);
+    color: var(--white);
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-weight: 700;
+  }
+  .mod-body { display: none; padding: 18px 16px 4px; border-top: 1px dashed var(--rule); }
+  .mod-body.open { display: block; }
+
+  /* ── CONDITIONAL ───────────────────────────────── */
+  .cond { display: none; margin-top: 13px; padding: 16px 17px; background: var(--ivory-d); border-radius: 2px; }
+  .cond.open { display: block; }
+  .cond > * + * { margin-top: 13px; }
+
+  .greyed { opacity: 0.4; pointer-events: none; }
+
+  /* ── NOTE ──────────────────────────────────────── */
+  .note {
+    padding: 14px 17px;
+    background: var(--ivory-d);
+    border-left: 3px solid var(--gold);
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin-bottom: 26px;
+  }
+  .note strong { font-weight: 600; }
+
+  /* ── ERROR SUMMARY ─────────────────────────────── */
+  .errbox {
+    display: none;
+    padding: 15px 18px;
+    background: var(--err-bg);
+    border-left: 3px solid var(--err);
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .errbox.show { display: block; }
+  .errbox strong { display: block; margin-bottom: 6px; }
+  .errbox ul { margin-left: 18px; }
+  .errbox li { margin-bottom: 3px; }
+
+  /* ── NAV ───────────────────────────────────────── */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 42px;
+    padding-top: 26px;
+    border-top: 1px solid var(--rule);
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 12px 26px;
+    border-radius: 2px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
+  }
+  .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .btn-primary { background: var(--ink); color: var(--ivory); }
+  .btn-primary:hover { background: var(--gold-d); }
+  .btn-primary:disabled { background: var(--rule); color: var(--ink-f); cursor: not-allowed; }
+  .btn-ghost { background: none; color: var(--ink-s); border-color: var(--rule); }
+  .btn-ghost:hover { border-color: var(--ink-s); color: var(--ink); }
+  .btn-ghost[hidden] { visibility: hidden; }
+  .saved-note { font-size: 12px; color: var(--ink-f); font-style: italic; }
+
+  /* ── REVIEW ────────────────────────────────────── */
+  .review-list { border-top: 1px solid var(--rule); margin-bottom: 26px; }
+  .review-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 13px 2px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14.5px;
+  }
+  .review-row .r-name { font-weight: 600; }
+  .review-row .r-state { font-size: 12.5px; color: var(--ink-f); }
+  .review-row .r-state.filled { color: var(--ok); }
+  .review-row button {
+    background: none; border: none; color: var(--gold-d);
+    text-decoration: underline; cursor: pointer; font-size: 13px; font-family: inherit; padding: 0;
+  }
+
+  /* ── DONE ──────────────────────────────────────── */
+  #done { display: none; padding: 90px 0; text-align: center; }
+  #done .mark {
+    width: 46px; height: 46px; margin: 0 auto 24px;
+    border: 1px solid var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold-d); font-size: 20px;
+  }
+  #done h2 { font-family: var(--serif); font-size: 34px; font-weight: normal; margin-bottom: 12px; }
+  #done p { color: var(--ink-s); max-width: 400px; margin: 0 auto 10px; line-height: 1.62; }
+
+
+  /* ── CONFIRMATION ── */
+  #done { display: none; padding: 70px 0 40px; }
+  #done .mark {
+    width: 44px; height: 44px; margin-bottom: 26px;
+    border: 1px solid var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold-d); font-size: 19px;
+  }
+  #done h2 { font-family: var(--serif); font-size: 36px; font-weight: normal; line-height: 1.15; margin-bottom: 12px; letter-spacing: -0.012em; }
+  #done .lead { font-size: 16px; color: var(--ink-s); line-height: 1.6; margin-bottom: 40px; }
+  #done .next { border-top: 1px solid var(--rule); padding-top: 28px; margin-bottom: 34px; }
+  #done .next-label {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold-d); font-weight: 700; margin-bottom: 20px;
+  }
+  #done .next-list { list-style: none; counter-reset: n; }
+  #done .next-list li {
+    counter-increment: n;
+    display: grid; grid-template-columns: 30px 1fr; gap: 4px 12px;
+    padding-bottom: 20px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  #done .next-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  #done .next-list li::before {
+    content: counter(n, decimal-leading-zero);
+    font-family: var(--serif); font-size: 15px; color: var(--gold);
+    grid-row: span 2; padding-top: 2px;
+  }
+  #done .next-list strong { font-size: 15.5px; font-weight: 600; }
+  #done .next-list span { font-size: 14px; color: var(--ink-s); line-height: 1.55; }
+  #done .tail {
+    font-size: 13.5px; color: var(--ink-s); line-height: 1.6;
+    padding: 15px 17px; background: var(--ivory-d); border-left: 3px solid var(--gold);
+  }
+
+  .hidden-field { position: absolute; left: -9999px; opacity: 0; }
+
+  /* ── MOBILE ────────────────────────────────────── */
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail {
+      position: static; height: auto; padding: 22px 0 20px;
+    }
+    .rail-brand { padding: 0 24px 16px; margin-bottom: 0; }
+    .rail-label, .rail-list, .rail-foot { display: none; }
+    .main-inner { padding: 0 24px; }
+    .step-head h2 { font-size: 27px; }
+    .c4, .c3 { grid-template-columns: 1fr; }
+    .gt-head { display: none; }
+    .gt-row > * { border-right: none; border-bottom: 1px solid var(--rule); }
+    .gt-row > *:last-child { border-bottom: none; }
+    .gt-role { background: var(--ivory-d); }
+    .tone-row { grid-template-columns: 1fr; }
+    .nav { flex-wrap: wrap; }
+    .btn { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══ CONTENTS RAIL ══ -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <p class="eyebrow">AI Brand Audit</p>
+      <p class="byline">a service of Scalable Studio Systems</p>
+      <h1>Brand Intake</h1>
+    </div>
+    <p class="rail-label">Contents</p>
+    <ul class="rail-list" id="rail-list"></ul>
+    <div class="rail-foot">
+      <strong>Your answers save automatically.</strong>
+      Close this tab and come back anytime — you'll pick up where you left off.
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+    <div class="main-inner">
+
+      <div class="prog-wrap">
+        <div class="prog-meta">
+          <span id="prog-step">Step 1 of 11</span>
+          <span id="prog-pct">0% complete</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
+
+      <div class="resume" id="resume">
+        <strong>Welcome back.</strong>
+        We saved your answers from last time.
+        <button type="button" id="restart">Start over instead</button>
+      </div>
+
+      <form id="intake" action="https://formspree.io/f/xaqgebpl" method="POST" novalidate>
+
+        <input type="hidden" name="_subject" id="email-subject" value="Brand Intake">
+        <input type="hidden" name="_replyto" id="reply-to" value="">
+        <input type="text" name="_gotcha" class="hidden-field" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="claude_formatted_intake" id="claude-block" value="">
+
+        <div class="errbox" id="errbox">
+          <strong>Just a couple of things before you continue:</strong>
+          <ul id="errlist"></ul>
+          <button type="button" class="btn btn-ghost" id="copyFallback" hidden style="margin-top:12px;">Copy my answers instead</button>
+        </div>
+
+        <!-- ═══ STEP 1 ═══ -->
+        <section class="step active" data-step="0" data-title="The basics" data-part="Part A · Your brand voice">
+          <div class="step-head">
+            <p class="part">Part A · Your brand voice</p>
+            <h2>Let's start with the basics</h2>
+            <p>Who you are and where we can find you. This takes about two minutes.</p>
+          </div>
+
+          <div class="note">
+            <strong>Rough is genuinely fine.</strong> There are no wrong answers here. Write the way you'd explain your brand to a friend — we'll shape it together from there.
+            <br><br>
+            Altogether this runs about fifteen to twenty minutes. Most people don't finish in one sitting — that's fine. Your answers save automatically as you go, so you can close the tab and pick up later on this same device and browser.
+          </div>
+
+          <div class="q">
+            <label for="brand_name">What's your brand called?</label>
+            <input type="text" id="brand_name" name="brand_name" placeholder="Your brand name" required>
+          </div>
+
+          <div class="q">
+            <label for="brand_name_usage">How should the name always be written?</label>
+            <span class="hint">Any capitalisation, spacing, or ™ / ® you use.</span>
+            <input type="text" id="brand_name_usage" name="brand_name_usage" placeholder="Kindred studio — always lowercase">
+          </div>
+
+          <div class="q">
+            <label for="what_you_do">In a sentence or two, what do you make or sell?</label>
+            <span class="hint">We make hand-poured soy candles for slow-living households. Or: We sell curated color resources for digital artists.</span>
+            <textarea id="what_you_do" name="what_you_do" required></textarea>
+          </div>
+
+          <div class="q">
+            <label for="client_email">Your email address</label>
+            <span class="hint">So we can follow up with any questions.</span>
+            <input type="email" id="client_email" name="client_email" placeholder="you@yourbusiness.com" required>
+          </div>
+
+          <div class="q">
+            <span class="q-label">Where can we find you online?</span>
+            <span class="hint">We review these before your intake session — they show us how your brand already looks and sounds. Leave blank anything that doesn't apply.</span>
+            <div class="stack">
+              <input type="text" name="link_website" placeholder="Website">
+              <input type="text" name="link_etsy" placeholder="Etsy shop">
+              <input type="text" name="link_instagram" placeholder="Instagram">
+              <input type="text" name="link_facebook" placeholder="Facebook">
+              <input type="text" name="link_pinterest" placeholder="Pinterest">
+              <input type="text" name="link_tiktok" placeholder="TikTok">
+              <input type="text" name="link_linkedin" placeholder="LinkedIn">
+              <input type="text" name="link_other" placeholder="Anywhere else worth knowing about">
+            </div>
+          </div>
+
+          <div class="q">
+            <span class="q-label">Do you have a brand document already?</span>
+            <span class="hint">A style guide, brand notes, anything written down — even informal.</span>
+            <div class="choices row" data-requireradio="Whether you have a brand document already">
+              <label class="choice"><input type="radio" name="has_brand_doc" value="Yes" onchange="showCond('brand-doc', true)"> Yes</label>
+              <label class="choice"><input type="radio" name="has_brand_doc" value="No" onchange="showCond('brand-doc', false)"> No</label>
+            </div>
+            <div class="cond" id="cond-brand-doc">
+              <div>
+                <span class="q-label" style="font-size:14px;">Paste a shareable link</span>
+                <span class="hint">Google Drive, Dropbox, or similar — set so anyone with the link can view. Or email it to founders@scalablestudio.online after you send this.</span>
+                <input type="text" name="brand_doc_link" placeholder="https://drive.google.com/...">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 2 ═══ -->
+        <section class="step" data-step="1" data-title="Mission &amp; positioning" data-part="Part A · Your brand voice">
+          <div class="step-head">
+            <p class="part">Part A · Your brand voice</p>
+            <h2>Why you exist, and where you sit</h2>
+            <p>What your brand is for, and how it's different from what's around it.</p>
+          </div>
+
+          <div class="q">
+            <label for="mission">Why does your brand exist — what does it do for the people who buy from you?</label>
+            <span class="hint">We make things worth keeping. It can be as simple or as specific as fits your business.</span>
+            <textarea id="mission" name="mission" required></textarea>
+          </div>
+
+          <div class="q">
+            <label for="vision">Where do you want it to be in a few years?</label>
+            <textarea id="vision" name="vision"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="what_you_sell">What do you make or sell?</label>
+            <span class="hint">Describe it plainly — the product, the material, the format, whatever is most accurate.</span>
+            <textarea id="what_you_sell" name="what_you_sell" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="who_buys">Who buys it?</label>
+            <span class="hint">Not a demographic — a real person. What are they into, what do they care about?</span>
+            <textarea id="who_buys" name="who_buys" style="min-height:64px;" required></textarea>
+          </div>
+
+          <div class="q">
+            <label for="category">What category are you in — and what do people sometimes mistake you for?</label>
+            <span class="hint">We're a slow-living homeware brand. People sometimes mistake us for a mass-market gift shop.</span>
+            <textarea id="category" name="category" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="we_are">Your brand is…</label>
+            <input type="text" id="we_are" name="we_are" placeholder="Considered, handmade, specific">
+          </div>
+
+          <div class="q">
+            <label for="we_are_not">…but it's not:</label>
+            <input type="text" id="we_are_not" name="we_are_not" placeholder="Mass-produced, trend-driven, generic">
+          </div>
+
+          <div class="q">
+            <label for="brand_promise">If a customer could repeat one sentence about you, what should it be?</label>
+            <span class="hint">Spend less time choosing colors; spend more time creating.</span>
+            <textarea id="brand_promise" name="brand_promise" style="min-height:64px;" required></textarea>
+          </div>
+
+          <div class="q">
+            <label for="taglines">Any taglines or signature lines we should keep?</label>
+            <textarea id="taglines" name="taglines" style="min-height:64px;"></textarea>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 3 ═══ -->
+        <section class="step" data-step="2" data-title="Your customer" data-part="Part A · Your brand voice">
+          <div class="step-head">
+            <p class="part">Part A · Your brand voice</p>
+            <h2>The person you're making this for</h2>
+            <p>The more specific you can be, the sharper everything downstream gets.</p>
+          </div>
+
+          <div class="q">
+            <label for="primary_customer">Describe your ideal customer — the specific person, not the whole market.</label>
+            <span class="hint">A digital illustrator who sells their work and wants their colors to feel cohesive.</span>
+            <textarea id="primary_customer" name="primary_customer" required></textarea>
+          </div>
+
+          <div class="q">
+            <label for="drawn_to">What draws them to you?</label>
+            <span class="hint">The aesthetic, the feeling, the story, or simply that it fits who they are. Describe the moment they stop and pay attention.</span>
+            <textarea id="drawn_to" name="drawn_to"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="what_it_gives">What does it give them?</label>
+            <span class="hint">What they walk away with, practically or emotionally. Describe the result in their terms, not yours.</span>
+            <textarea id="what_it_gives" name="what_it_gives" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="secondary_customer">Is there a second kind of customer worth naming?</label>
+            <span class="hint">Different tastes, different occasions, different reasons for choosing you. If there's really only one kind of buyer, leave this blank.</span>
+            <textarea id="secondary_customer" name="secondary_customer" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="not_for">Who is your brand not for?</label>
+            <span class="hint">Naming this keeps your voice from drifting toward generic copy.</span>
+            <textarea id="not_for" name="not_for" style="min-height:64px;"></textarea>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 4 ═══ -->
+        <section class="step" data-step="3" data-title="What you stand on" data-part="Part A · Your brand voice">
+          <div class="step-head">
+            <p class="part">Part A · Your brand voice</p>
+            <h2>What your brand stands on</h2>
+            <p>The few core ideas your brand keeps coming back to. Fill in as many as feel true — three is plenty.</p>
+          </div>
+
+          <div class="gt">
+            <div class="gt-head c2"><span>Core idea</span><span>Why it matters to the customer</span></div>
+            <div class="gt-row c2"><input type="text" name="pillar_1_idea" data-softoptional="1" placeholder="Quality"><input type="text" name="pillar_1_why" data-softoptional="1" placeholder="It holds up — they buy it once and keep it"></div>
+            <div class="gt-row c2"><input type="text" name="pillar_2_idea" data-softoptional="1" placeholder=""><input type="text" name="pillar_2_why" data-softoptional="1" placeholder=""></div>
+            <div class="gt-row c2"><input type="text" name="pillar_3_idea" data-softoptional="1" placeholder=""><input type="text" name="pillar_3_why" data-softoptional="1" placeholder=""></div>
+            <div class="gt-row c2"><input type="text" name="pillar_4_idea" data-softoptional="1" placeholder=""><input type="text" name="pillar_4_why" data-softoptional="1" placeholder=""></div>
+            <div class="gt-row c2"><input type="text" name="pillar_5_idea" data-softoptional="1" placeholder=""><input type="text" name="pillar_5_why" data-softoptional="1" placeholder=""></div>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 5 ═══ -->
+        <section class="step" data-step="4" data-title="Voice &amp; tone" data-part="Part A · Your brand voice">
+          <div class="step-head">
+            <p class="part">Part A · Your brand voice</p>
+            <h2>How your brand sounds</h2>
+            <p>Tick what fits. Most brands land on three or four words in each list.</p>
+          </div>
+
+          <div class="q">
+            <span class="q-label">How should your brand come across?</span>
+            <div class="bank" data-requireone="At least one word for how your brand should come across">
+              <label><input type="checkbox" name="voice_attr" value="Calm"> Calm</label>
+              <label><input type="checkbox" name="voice_attr" value="Warm"> Warm</label>
+              <label><input type="checkbox" name="voice_attr" value="Refined"> Refined</label>
+              <label><input type="checkbox" name="voice_attr" value="Bold"> Bold</label>
+              <label><input type="checkbox" name="voice_attr" value="Playful"> Playful</label>
+              <label><input type="checkbox" name="voice_attr" value="Direct"> Direct</label>
+              <label><input type="checkbox" name="voice_attr" value="Editorial"> Editorial</label>
+              <label><input type="checkbox" name="voice_attr" value="Knowledgeable"> Knowledgeable</label>
+              <label><input type="checkbox" name="voice_attr" value="Encouraging"> Encouraging</label>
+              <label><input type="checkbox" name="voice_attr" value="Practical"> Practical</label>
+              <label><input type="checkbox" name="voice_attr" value="Premium"> Premium</label>
+              <label><input type="checkbox" name="voice_attr" value="Friendly"> Friendly</label>
+              <label><input type="checkbox" name="voice_attr" value="Precise"> Precise</label>
+              <label><input type="checkbox" name="voice_attr" value="Trustworthy"> Trustworthy</label>
+              <label><input type="checkbox" name="voice_attr" value="Minimal"> Minimal</label>
+              <label><input type="checkbox" name="voice_attr" value="Expressive"> Expressive</label>
+            </div>
+            <input type="text" name="voice_attr_custom" placeholder="Add your own words…">
+          </div>
+
+          <div class="q">
+            <span class="q-label">How should it never come across?</span>
+            <div class="bank" data-requireone="At least one word for how it should never come across">
+              <label><input type="checkbox" name="voice_not" value="Loud"> Loud</label>
+              <label><input type="checkbox" name="voice_not" value="Pushy"> Pushy</label>
+              <label><input type="checkbox" name="voice_not" value="Salesy"> Salesy</label>
+              <label><input type="checkbox" name="voice_not" value="Corporate"> Corporate</label>
+              <label><input type="checkbox" name="voice_not" value="Hype-driven"> Hype-driven</label>
+              <label><input type="checkbox" name="voice_not" value="Cold"> Cold</label>
+              <label><input type="checkbox" name="voice_not" value="Cluttered"> Cluttered</label>
+              <label><input type="checkbox" name="voice_not" value="Gimmicky"> Gimmicky</label>
+              <label><input type="checkbox" name="voice_not" value="Vague"> Vague</label>
+              <label><input type="checkbox" name="voice_not" value="Generic"> Generic</label>
+              <label><input type="checkbox" name="voice_not" value="Urgent"> Urgent</label>
+              <label><input type="checkbox" name="voice_not" value="Over-claiming"> Over-claiming</label>
+            </div>
+            <input type="text" name="voice_not_custom" placeholder="Add your own words…">
+          </div>
+
+          <div class="q">
+            <span class="q-label">How formal or casual should it feel?</span>
+            <div class="scale" data-requireradio="How formal or casual it should feel">
+              <label><input type="radio" name="formality" value="1"> 1<br>Very casual</label>
+              <label><input type="radio" name="formality" value="2"> 2</label>
+              <label><input type="radio" name="formality" value="3"> 3<br>Balanced</label>
+              <label><input type="radio" name="formality" value="4"> 4</label>
+              <label><input type="radio" name="formality" value="5"> 5<br>Very formal</label>
+            </div>
+          </div>
+
+          <div class="q">
+            <label for="writing_habits">Any writing habits you love, or want to avoid?</label>
+            <span class="hint">Love: short, concrete sentences. Avoid: jargon, exclamation marks.</span>
+            <textarea id="writing_habits" name="writing_habits"></textarea>
+          </div>
+
+          <div class="q">
+            <span class="q-label">Tone by context</span>
+            <span class="hint">Same voice, different register. Leave blank anything that doesn't apply to you.</span>
+            <div class="gt">
+              <div class="gt-head tone-row"><span>Context</span><span>How it should feel</span></div>
+              <div class="gt-row tone-row"><div class="gt-role">Website &amp; marketing</div><input type="text" name="tone_website"></div>
+              <div class="gt-row tone-row"><div class="gt-role">Welcoming a new customer</div><input type="text" name="tone_onboarding"></div>
+              <div class="gt-row tone-row"><div class="gt-role">Support &amp; problems</div><input type="text" name="tone_support"></div>
+              <div class="gt-row tone-row"><div class="gt-role">Sales</div><input type="text" name="tone_sales"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 6 ═══ -->
+        <section class="step" data-step="5" data-title="Your words" data-part="Part A · Your brand voice">
+          <div class="step-head">
+            <p class="part">Part A · Your brand voice</p>
+            <h2>Your words, and your limits</h2>
+            <p>What to lead with, what to never say, and what you can genuinely back up.</p>
+          </div>
+
+          <div class="q">
+            <label for="words_use">Words and phrases you want us to lead with.</label>
+            <span class="hint">Handcrafted, considered, enduring — or curated, intentional, cohesive. Whatever sounds like you.</span>
+            <textarea id="words_use" name="words_use" required></textarea>
+          </div>
+
+          <div class="q">
+            <label for="signature_phrases">Any signature phrases that already sound like you?</label>
+            <textarea id="signature_phrases" name="signature_phrases" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="words_avoid">Words and phrases to never use.</label>
+            <span class="hint">Must-have, ultimate, hack, game changer, cheap, mass-produced.</span>
+            <textarea id="words_avoid" name="words_avoid" required></textarea>
+          </div>
+
+          <div class="q">
+            <label for="off_limits">Anything else off-limits — topics, claims, emojis, competitor names?</label>
+            <textarea id="off_limits" name="off_limits" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="boundaries">What would your brand never say or promise, even if it might sell?</label>
+            <span class="hint">We never promise overnight results or use fake urgency.</span>
+            <textarea id="boundaries" name="boundaries" required></textarea>
+          </div>
+
+          <div class="q">
+            <label for="claims_careful">Any claims you must be able to back up, or never want to overstate?</label>
+            <textarea id="claims_careful" name="claims_careful" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="proof_points">What proof can your brand point to?</label>
+            <span class="hint">Real numbers, credentials, results, or testimonials — only what you can stand behind.</span>
+            <textarea id="proof_points" name="proof_points"></textarea>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 7 ═══ -->
+        <section class="step" data-step="6" data-title="Voice in practice" data-part="Part A · Your brand voice">
+          <div class="step-head">
+            <p class="part">Part A · Your brand voice</p>
+            <h2>Show us, don't tell us</h2>
+            <p>Real examples teach us your voice faster than any description could.</p>
+          </div>
+
+          <div class="q">
+            <label for="copy_right">Share a piece of writing that feels like your brand.</label>
+            <span class="hint">Something you've written, or a tone and style you're aiming for.</span>
+            <textarea id="copy_right" name="copy_right" class="tall"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="copy_wrong">Now one that sounds wrong for your brand.</label>
+            <textarea id="copy_wrong" name="copy_wrong"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="brands_admire">A brand or two you admire, and why.</label>
+            <textarea id="brands_admire" name="brands_admire"></textarea>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 8 ═══ -->
+        <section class="step" data-step="7" data-title="Your look" data-part="Part B · Your look">
+          <div class="step-head">
+            <p class="part">Part B · Your look</p>
+            <h2>Colors, type, and your logo</h2>
+            <p>How much you fill in depends entirely on what you already have.</p>
+          </div>
+
+          <div class="q">
+            <span class="q-label">Are your colors and typography defined?</span>
+            <div class="choices" data-requireradio="Whether your colors and typography are defined">
+              <label class="choice">
+                <input type="radio" name="visual_identity_status" value="in_doc" onchange="setVI(this.value)">
+                <span><span class="c-main">Yes — they're in my brand document</span><span class="c-sub">Skip the tables below; we'll pull the details from what you uploaded.</span></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="visual_identity_status" value="no" onchange="setVI(this.value)">
+                <span><span class="c-main">No — I'll fill them in here</span><span class="c-sub">Complete the color and type tables below.</span></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="visual_identity_status" value="to_define" onchange="setVI(this.value)">
+                <span><span class="c-main">Not defined yet</span><span class="c-sub">We'll work through this together during your engagement.</span></span>
+              </label>
+            </div>
+          </div>
+
+          <div id="vi-block">
+            <div class="q">
+              <span class="q-label">Color</span>
+              <span class="hint">Fill in what you use. Leave a row blank if you don't have one. If you're unsure of exact hex codes, just describe the color.</span>
+              <div class="gt">
+                <div class="gt-head c4"><span>Role</span><span>Color name</span><span>Hex</span><span>Where it's used</span></div>
+                <div class="gt-row c4"><div class="gt-role">Background</div><input type="text" name="color_bg_name"><input type="text" name="color_bg_hex" placeholder="#000000"><input type="text" name="color_bg_use"></div>
+                <div class="gt-row c4"><div class="gt-role">Primary text</div><input type="text" name="color_text_name"><input type="text" name="color_text_hex" placeholder="#000000"><input type="text" name="color_text_use"></div>
+                <div class="gt-row c4"><div class="gt-role">Secondary text</div><input type="text" name="color_sec_name" data-softoptional="1"><input type="text" name="color_sec_hex" data-softoptional="1" placeholder="#000000"><input type="text" name="color_sec_use" data-softoptional="1"></div>
+                <div class="gt-row c4"><div class="gt-role">Accent</div><input type="text" name="color_acc_name"><input type="text" name="color_acc_hex" placeholder="#000000"><input type="text" name="color_acc_use"></div>
+                <div class="gt-row c4"><div class="gt-role">Rule / divider</div><input type="text" name="color_rule_name" data-softoptional="1"><input type="text" name="color_rule_hex" data-softoptional="1" placeholder="#000000"><input type="text" name="color_rule_use" data-softoptional="1"></div>
+                <div class="gt-row c4"><div class="gt-role">Other</div><input type="text" name="color_other_name" data-softoptional="1"><input type="text" name="color_other_hex" data-softoptional="1" placeholder="#000000"><input type="text" name="color_other_use" data-softoptional="1"></div>
+              </div>
+            </div>
+
+            <div class="q">
+              <label for="color_accent_note">Any color that should be used sparingly, as an accent only?</label>
+              <input type="text" id="color_accent_note" name="color_accent_note">
+            </div>
+
+            <div class="mod">
+              <label class="mod-toggle"><input type="checkbox" onchange="toggleMod('print')"><span class="mod-tag">If it applies</span> We print things</label>
+              <div class="mod-body" id="mod-print">
+                <div class="q" style="margin-bottom:14px;">
+                  <label for="print_values">CMYK or Pantone values for the colors above</label>
+                  <textarea id="print_values" name="print_values" style="min-height:64px;"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="mod">
+              <label class="mod-toggle"><input type="checkbox" onchange="toggleMod('ui')"><span class="mod-tag">If it applies</span> We have an app or product interface</label>
+              <div class="mod-body" id="mod-ui">
+                <div class="q" style="margin-bottom:14px;">
+                  <label for="ui_states">State colors — success, warning, error, and any others</label>
+                  <textarea id="ui_states" name="ui_states" style="min-height:64px;"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="q" style="margin-top:26px;">
+              <span class="q-label">Type</span>
+              <div class="gt">
+                <div class="gt-head c3"><span>Use</span><span>Font</span><span>Weights</span><span>Fallback</span></div>
+                <div class="gt-row c3"><div class="gt-role">Headings</div><input type="text" name="type_display_font"><input type="text" name="type_display_weights" placeholder="Bold"><input type="text" name="type_display_fallback"></div>
+                <div class="gt-row c3"><div class="gt-role">Body</div><input type="text" name="type_body_font"><input type="text" name="type_body_weights"><input type="text" name="type_body_fallback"></div>
+                <div class="gt-row c3"><div class="gt-role">Accent</div><input type="text" name="type_accent_font" data-softoptional="1"><input type="text" name="type_accent_weights" data-softoptional="1"><input type="text" name="type_accent_fallback" data-softoptional="1"></div>
+              </div>
+            </div>
+
+            <div class="q">
+              <span class="q-label">Do you hold a commercial licence for these fonts?</span>
+              <div class="choices row" data-requireradio="Whether you hold a commercial font licence">
+                <label class="choice"><input type="radio" name="font_licence" value="Yes" onchange="showCond('font', true)"> Yes</label>
+                <label class="choice"><input type="radio" name="font_licence" value="No" onchange="showCond('font', false)"> No</label>
+              </div>
+              <div class="cond" id="cond-font">
+                <div>
+                  <span class="q-label" style="font-size:14px;">Where can we get the font files?</span>
+                  <span class="hint">Paste a link, or email them to founders@scalablestudio.online with your brand name in the subject.</span>
+                  <input type="text" name="font_files_note" placeholder="Link, or “emailing them over”">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="q" style="margin-top:30px;">
+            <span class="q-label">Do you have a logo?</span>
+            <div class="choices row" data-requireradio="Whether you have a logo">
+              <label class="choice"><input type="radio" name="logo_status" value="yes" onchange="setLogo('yes')"> Yes</label>
+              <label class="choice"><input type="radio" name="logo_status" value="no" onchange="setLogo('no')"> No</label>
+              <label class="choice"><input type="radio" name="logo_status" value="in_progress" onchange="setLogo('in_progress')"> In progress</label>
+            </div>
+
+            <div class="cond" id="cond-logo-yes">
+              <div>
+                <span class="q-label" style="font-size:14px;">Which versions do you have?</span>
+                <span class="hint">Primary, icon or mark, reversed for dark backgrounds.</span>
+                <input type="text" name="logo_variants">
+              </div>
+              <div>
+                <span class="q-label" style="font-size:14px;">Any rules for using it?</span>
+                <span class="hint">Clear space, minimum size, and the things people get wrong.</span>
+                <textarea name="logo_rules" style="min-height:64px;"></textarea>
+              </div>
+              <div>
+                <span class="q-label" style="font-size:14px;">Where can we get the logo files?</span>
+                <span class="hint">Highest quality you have — SVG, AI, EPS, or PNG at 1000px+. Paste a link, or email them to founders@scalablestudio.online.</span>
+                <input type="text" name="logo_files_note" placeholder="Link, or “emailing them over”">
+              </div>
+            </div>
+
+            <div class="cond" id="cond-logo-no">
+              <label class="choice" style="background:var(--white);">
+                <input type="checkbox" name="logo_design_requested" value="yes">
+                <span><span class="c-main">I'd like to add logo design to my project</span><span class="c-sub">We'll flag this and discuss it with you — no commitment either way.</span></span>
+              </label>
+            </div>
+
+            <div class="cond" id="cond-logo-progress">
+              <div>
+                <span class="q-label" style="font-size:14px;">Where are you in the process?</span>
+                <span class="hint">Working with a designer, have a draft, need direction.</span>
+                <textarea name="logo_progress_notes" style="min-height:64px;"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="q">
+            <label for="imagery_type">Photography, illustration, or both?</label>
+            <input type="text" id="imagery_type" name="imagery_type">
+          </div>
+
+          <div class="q">
+            <label for="imagery_direction">What should imagery feel like, and what should it avoid?</label>
+            <textarea id="imagery_direction" name="imagery_direction"></textarea>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 9 ═══ -->
+        <section class="step" data-step="8" data-title="Legal &amp; systems" data-part="Part C · Legal &amp; systems">
+          <div class="step-head">
+            <p class="part">Part C · Legal &amp; systems</p>
+            <h2>Your IP, and how you work</h2>
+            <p>Almost there — this part is short.</p>
+          </div>
+
+          <div class="note">
+            <strong>Your legal language is yours to provide.</strong> We store it and use it exactly as written. We never draft it for you. If you don't have this written down yet, that's completely normal — just tick what you have and we'll work through the rest together.
+          </div>
+
+          <div class="q">
+            <span class="q-label">What will you be sending us?</span>
+            <div class="choices">
+              <label class="choice"><input type="checkbox" name="ip_licence" value="yes"> <span>Product or licence terms — what a buyer may and may not do</span></label>
+              <label class="choice"><input type="checkbox" name="ip_trademark" value="yes"> <span>Trademark or registered design information</span></label>
+              <label class="choice"><input type="checkbox" name="ip_disclaimer" value="yes"> <span>Required disclaimers</span></label>
+              <label class="choice"><input type="checkbox" name="ip_copyright" value="yes"> <span>Copyright line for designs, photography, or original work</span></label>
+              <label class="choice"><input type="checkbox" name="ip_attribution" value="yes"> <span>Attribution or credit requirements</span></label>
+              <label class="choice"><input type="checkbox" name="ip_thirdparty" value="yes"> <span>Third-party, compatibility, or materials statements</span></label>
+            </div>
+          </div>
+
+          <div class="q">
+            <label for="ip_applies_to">Which products or channels does each one apply to?</label>
+            <textarea id="ip_applies_to" name="ip_applies_to" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <span class="q-label">Where can we get your IP and legal documents?</span>
+            <span class="hint">Paste a link, or email them to founders@scalablestudio.online with your brand name in the subject.</span>
+            <input type="text" name="ip_documents_note" placeholder="Link, or “emailing them over”">
+          </div>
+
+          <div class="q">
+            <label for="primary_channel">Which is your primary sales channel?</label>
+            <span class="hint">Where most of your sales or audience comes from — your Etsy shop, your website, Instagram, a physical market, or something else.</span>
+            <input type="text" id="primary_channel" name="primary_channel" placeholder="Etsy shop">
+          </div>
+
+          <div class="q">
+            <label for="file_naming">Do you use a file-naming system for your products?</label>
+            <span class="hint">If so, share it — we'll build on what you have.</span>
+            <textarea id="file_naming" name="file_naming" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="existing_guidelines">Any existing brand guidelines or notes?</label>
+            <textarea id="existing_guidelines" name="existing_guidelines" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="mod">
+            <label class="mod-toggle"><input type="checkbox" onchange="toggleMod('marketplace')"><span class="mod-tag">If it applies</span> We sell on a marketplace (Etsy, etc.)</label>
+            <div class="mod-body" id="mod-marketplace">
+              <div class="q" style="margin-bottom:14px;">
+                <label for="marketplace_rules">Title or character limits, tag rules, and your priority search keywords</label>
+                <textarea id="marketplace_rules" name="marketplace_rules"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="mod">
+            <label class="mod-toggle"><input type="checkbox" onchange="toggleMod('onboarding')"><span class="mod-tag">If it applies</span> We welcome new customers with a message or email</label>
+            <div class="mod-body" id="mod-onboarding">
+              <div class="q" style="margin-bottom:14px;">
+                <label for="onboarding_feeling">When someone first buys, what's the one feeling you want them to leave with?</label>
+                <textarea id="onboarding_feeling" name="onboarding_feeling" style="min-height:64px;"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 10 ═══ -->
+        <section class="step" data-step="9" data-title="Wrap-up" data-part="Part D · Wrap-up">
+          <div class="step-head">
+            <p class="part">Part D · Wrap-up</p>
+            <h2>Last few things</h2>
+            <p>Anything else you'd like us to see, and who has the final word.</p>
+          </div>
+
+          <div class="q">
+            <span class="q-label">Anything else you’d like us to see</span>
+            <span class="hint">Reference samples, photography, packaging, mood images. Paste links here, or email files to founders@scalablestudio.online with your brand name in the subject.</span>
+            <textarea name="additional_assets_note" style="min-height:64px;" placeholder="Links, or “emailing a few things over”"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="decision_maker">Who has the final say on brand decisions?</label>
+            <span class="hint">Name, role, and the best email to reach them.</span>
+            <textarea id="decision_maker" name="decision_maker" style="min-height:64px;"></textarea>
+          </div>
+
+          <div class="q">
+            <label for="anything_else">Anything else we should know?</label>
+            <textarea id="anything_else" name="anything_else" class="tall"></textarea>
+          </div>
+        </section>
+
+        <!-- ═══ STEP 11 — REVIEW ═══ -->
+        <section class="step" data-step="10" data-title="Review &amp; send" data-part="Part D · Wrap-up">
+          <div class="step-head">
+            <p class="part">Part D · Wrap-up</p>
+            <h2>Ready to send</h2>
+            <p>A quick look at what you've filled in. Jump back to anything you'd like to add to.</p>
+          </div>
+
+          <div class="review-list" id="review-list"></div>
+
+          <div class="note">
+            By sending this you confirm the information is accurate and you have authority to provide it on behalf of your business. If you realise you forgot a file afterwards, just email it to <strong>founders@scalablestudio.online</strong> with your brand name in the subject line.
+            <br><br>
+            Your answers are used only to build your brand governance system — never shared, sold, or used for anything else.
+          </div>
+        </section>
+
+        <!-- ═══ NAV ═══ -->
+        <div class="nav">
+          <button type="button" class="btn btn-ghost" id="back" hidden>Back</button>
+          <span class="saved-note" id="saved-note"></span>
+          <button type="button" class="btn btn-primary" id="next">Continue</button>
+          <button type="submit" class="btn btn-primary" id="send" hidden>Send intake</button>
+        </div>
+
+      </form>
+
+
+      <!-- ═══ CONFIRMATION ═══ -->
+      <div id="done">
+        <div class="mark">✓</div>
+        <h2>Your intake is in.</h2>
+        <p class="lead">Thank you — we have everything you sent and we're already looking at it.</p>
+
+        <div class="next">
+          <p class="next-label">What happens next</p>
+          <ol class="next-list">
+            <li><strong>We review your answers</strong><span>Along with your website and social links, so we understand how your brand already sounds in the real world.</span></li>
+            <li><strong>We're in touch within 48 hours</strong><span>Either with a couple of clarifying questions, or to book your session.</span></li>
+            <li><strong>Your brand system gets built</strong><span>Everything you told us here becomes the source of truth your AI content answers to.</span></li>
+          </ol>
+        </div>
+
+        <p class="tail">Still have files to send? Email them to <strong>founders@scalablestudio.online</strong> with your brand name in the subject line — no rush.</p>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var form   = document.getElementById('intake');
+  var steps  = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var total  = steps.length;
+  var cur    = 0;
+  var KEY    = 'ssos_intake_v4';
+  var visited = {};
+
+  var elBack   = document.getElementById('back');
+  var elNext   = document.getElementById('next');
+  var elSend   = document.getElementById('send');
+  var elFill   = document.getElementById('prog-fill');
+  var elPStep  = document.getElementById('prog-step');
+  var elPPct   = document.getElementById('prog-pct');
+  var elRail   = document.getElementById('rail-list');
+  var elErr    = document.getElementById('errbox');
+  var elErrL   = document.getElementById('errlist');
+  var elSaved  = document.getElementById('saved-note');
+
+  /* ── build rail ── */
+  steps.forEach(function (s, i) {
+    var li = document.createElement('li');
+    var b  = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rail-item';
+    b.innerHTML = '<span class="num">' + String(i + 1).padStart(2, '0') + '</span><span class="txt">' + s.dataset.title + '</span>';
+    b.addEventListener('click', function () { go(i, true); });
+    li.appendChild(b);
+    elRail.appendChild(li);
+  });
+  var railBtns = Array.prototype.slice.call(elRail.querySelectorAll('.rail-item'));
+
+  /* ── storage ── */
+  function save() {
+    try {
+      var data = {};
+      new FormData(form).forEach(function (v, k) {
+        if (v instanceof File) return;
+        if (data[k] !== undefined) {
+          if (!Array.isArray(data[k])) data[k] = [data[k]];
+          data[k].push(v);
+        } else { data[k] = v; }
+      });
+      localStorage.setItem(KEY, JSON.stringify({ d: data, step: cur, t: Date.now() }));
+      elSaved.textContent = 'Saved';
+      clearTimeout(save._t);
+      save._t = setTimeout(function () { elSaved.textContent = ''; }, 1600);
+    } catch (e) { /* storage unavailable — form still works */ }
+  }
+
+  function restore() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return false;
+      var p = JSON.parse(raw), d = p.d || {};
+      Object.keys(d).forEach(function (k) {
+        var vals = Array.isArray(d[k]) ? d[k] : [d[k]];
+        var els  = form.querySelectorAll('[name="' + CSS.escape(k) + '"]');
+        els.forEach(function (el) {
+          if (el.type === 'checkbox' || el.type === 'radio') {
+            if (vals.indexOf(el.value) > -1) { el.checked = true; }
+          } else if (el.type !== 'file' && el.type !== 'hidden') {
+            el.value = vals[0];
+          }
+        });
+      });
+      syncConditionals();
+      if (typeof p.step === 'number') { for (var i = 0; i <= p.step; i++) visited[i] = true; cur = p.step; }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ── conditional re-sync after restore ── */
+  function syncConditionals() {
+    var bd = form.querySelector('[name="has_brand_doc"]:checked');
+    if (bd) showCond('brand-doc', bd.value === 'Yes');
+    var fl = form.querySelector('[name="font_licence"]:checked');
+    if (fl) showCond('font', fl.value === 'Yes');
+    var vi = form.querySelector('[name="visual_identity_status"]:checked');
+    if (vi) setVI(vi.value);
+    var lg = form.querySelector('[name="logo_status"]:checked');
+    if (lg) setLogo(lg.value);
+    ['print','ui','marketplace','onboarding'].forEach(function (m) {
+      var box = document.getElementById('mod-' + m);
+      if (!box) return;
+      var anyFilled = Array.prototype.slice.call(box.querySelectorAll('input,textarea'))
+        .some(function (el) { return el.value && el.value.trim(); });
+      if (anyFilled) {
+        box.classList.add('open');
+        var cb = box.parentElement.querySelector('.mod-toggle input');
+        if (cb) cb.checked = true;
+      }
+    });
+  }
+
+  /* ── navigation ── */
+  function go(i, skipValidate) {
+    if (i > cur && !skipValidate && !validate(cur)) return;
+    if (i < 0 || i >= total) return;
+    steps[cur].classList.remove('active');
+    cur = i;
+    visited[cur] = true;
+    steps[cur].classList.add('active');
+    paint();
+    if (cur === total - 1) buildReview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    var h = steps[cur].querySelector('h2');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    save();
+  }
+
+  function paint() {
+    elFill.style.width = Math.round((cur / (total - 1)) * 100) + '%';
+    elPStep.textContent = 'Step ' + (cur + 1) + ' of ' + total;
+    elPPct.textContent = Math.round((cur / (total - 1)) * 100) + '% complete';
+    elBack.hidden = cur === 0;
+    elNext.hidden = cur === total - 1;
+    elSend.hidden = cur !== total - 1;
+    railBtns.forEach(function (b, i) {
+      b.classList.toggle('current', i === cur);
+      b.classList.toggle('done', visited[i] && i !== cur);
+    });
+    elErr.classList.remove('show');
+  }
+
+  /* ── validation ── */
+  function isVisible(el) {
+    if (el.offsetParent === null) return false;
+    if (el.closest('.cond:not(.open)')) return false;
+    if (el.closest('.mod-body:not(.open)')) return false;
+    if (el.closest('.greyed')) return false;
+    if (el.closest('.mod')) return false;
+    return true;
+  }
+
+  function validate(i) {
+    var sec = steps[i];
+    var missing = [];
+
+    sec.querySelectorAll('input[type="text"], input[type="email"], textarea').forEach(function (el) {
+      el.classList.remove('err');
+      if (!isVisible(el)) return;
+      if (el.dataset.softoptional === '1') return;
+      if (!el.value || !el.value.trim()) {
+        missing.push(labelFor(el));
+        el.classList.add('err');
+      }
+    });
+
+    sec.querySelectorAll('input[type="email"]').forEach(function (el) {
+      if (!isVisible(el)) return;
+      var val = el.value.trim();
+      if (!val) return; /* emptiness already caught above */
+      var looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      if (!looksLikeEmail) {
+        missing.push(labelFor(el) + ' (doesn’t look like a valid email — double-check it)');
+        el.classList.add('err');
+      }
+    });
+
+    sec.querySelectorAll('[data-requireone]').forEach(function (grp) {
+      if (!isVisible(grp)) return;
+      if (!grp.querySelector('input:checked')) missing.push(grp.dataset.requireone);
+    });
+
+    sec.querySelectorAll('[data-requireradio]').forEach(function (grp) {
+      if (!isVisible(grp)) return;
+      if (!grp.querySelector('input:checked')) missing.push(grp.dataset.requireradio);
+    });
+
+    if (i === 3) {
+      var done = 0;
+      for (var p = 1; p <= 5; p++) {
+        var a = form.querySelector('[name="pillar_' + p + '_idea"]');
+        var b2 = form.querySelector('[name="pillar_' + p + '_why"]');
+        if (a && b2 && a.value.trim() && b2.value.trim()) done++;
+      }
+      if (done < 3) missing.push('At least three core ideas, with both columns filled in');
+    }
+
+    missing = missing.filter(function (v2, ix, arr) { return arr.indexOf(v2) === ix; });
+
+    if (missing.length) {
+      elErrL.innerHTML = missing.map(function (m) { return '<li>' + m + '</li>'; }).join('');
+      elErr.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return false;
+    }
+    elErr.classList.remove('show');
+    return true;
+  }
+
+  function labelFor(el) {
+    var q = el.closest('.q');
+    if (!q) return el.name;
+    var l = q.querySelector('label, .q-label');
+    if (!l) return el.name;
+    return l.textContent.replace(/Optional/gi, '').trim();
+  }
+
+  /* ── review ── */
+  function buildReview() {
+    var list = document.getElementById('review-list');
+    list.innerHTML = '';
+    steps.slice(0, total - 1).forEach(function (s, i) {
+      var fields = Array.prototype.slice.call(s.querySelectorAll('input,textarea'))
+        .filter(function (el) { return el.type !== 'hidden' && el.type !== 'file'; });
+      var filled = fields.some(function (el) {
+        return (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value && el.value.trim());
+      });
+      var row = document.createElement('div');
+      row.className = 'review-row';
+      row.innerHTML =
+        '<div><span class="r-name">' + s.dataset.title + '</span><br>' +
+        '<span class="r-state' + (filled ? ' filled' : '') + '">' + (filled ? 'Filled in' : 'Nothing added yet') + '</span></div>';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = filled ? 'Review' : 'Add answers';
+      b.addEventListener('click', function () { go(i, true); });
+      row.appendChild(b);
+      list.appendChild(row);
+    });
+  }
+
+  /* ── conditional helpers (global) ── */
+  window.showCond = function (id, show) {
+    var el = document.getElementById('cond-' + id);
+    if (el) el.classList.toggle('open', !!show);
+  };
+  window.toggleMod = function (id) {
+    var el = document.getElementById('mod-' + id);
+    if (el) el.classList.toggle('open');
+  };
+  window.setVI = function (v) {
+    var el = document.getElementById('vi-block');
+    if (el) el.classList.toggle('greyed', v === 'in_doc' || v === 'to_define');
+  };
+  window.setLogo = function (v) {
+    ['yes','no','progress'].forEach(function (k) {
+      var key = k === 'progress' ? 'in_progress' : k;
+      var el = document.getElementById('cond-logo-' + k);
+      if (el) el.classList.toggle('open', v === key);
+    });
+  };
+  /* ── claude block ── */
+  function v(n) {
+    var el = form.querySelector('[name="' + n + '"]');
+    return el && el.value.trim() ? el.value.trim() : '—';
+  }
+  function radio(n) {
+    var el = form.querySelector('[name="' + n + '"]:checked');
+    return el ? el.value : '—';
+  }
+  function checked(n) { return form.querySelector('[name="' + n + '"]:checked') ? 'Yes' : 'No'; }
+  function multi(n) {
+    var els = form.querySelectorAll('[name="' + n + '"]:checked');
+    return els.length ? Array.prototype.map.call(els, function (e) { return e.value; }).join(', ') : '—';
+  }
+
+  function buildBlock() {
+    var b = [];
+    var brand = v('brand_name');
+    b.push('SCALABLE STUDIO SYSTEMS — BRAND INTAKE');
+    b.push('Client: ' + brand);
+    b.push('Date: ' + new Date().toISOString().slice(0, 10));
+    b.push('Email: ' + v('client_email'));
+    b.push('');
+    b.push('════════════════════════════════');
+    b.push('PART A — BRAND VOICE');
+    b.push('════════════════════════════════');
+    b.push('');
+    b.push('Section 1 — The basics & name');
+    b.push('Brand name: ' + brand);
+    b.push('How name should be written: ' + v('brand_name_usage'));
+    b.push('What you make or sell: ' + v('what_you_do'));
+    b.push('Brand document on file: ' + radio('has_brand_doc') + (v('brand_doc_link') !== '—' ? ' — ' + v('brand_doc_link') : ''));
+    b.push('Website: ' + v('link_website'));
+    b.push('Etsy: ' + v('link_etsy'));
+    b.push('Instagram: ' + v('link_instagram'));
+    b.push('Facebook: ' + v('link_facebook'));
+    b.push('Pinterest: ' + v('link_pinterest'));
+    b.push('TikTok: ' + v('link_tiktok'));
+    b.push('LinkedIn: ' + v('link_linkedin'));
+    b.push('Other platform: ' + v('link_other'));
+    b.push('');
+    b.push('Section 2 — Mission & vision');
+    b.push('Mission: ' + v('mission'));
+    b.push('Vision: ' + v('vision'));
+    b.push('');
+    b.push('Section 3 — Positioning');
+    b.push('What you make or sell: ' + v('what_you_sell'));
+    b.push('Who buys it: ' + v('who_buys'));
+    b.push('Category and what people mistake you for: ' + v('category'));
+    b.push('Your brand is: ' + v('we_are'));
+    b.push('It is not: ' + v('we_are_not'));
+    b.push('');
+    b.push('Section 4 — Brand promise & taglines');
+    b.push('Brand promise: ' + v('brand_promise'));
+    b.push('Existing taglines: ' + v('taglines'));
+    b.push('');
+    b.push('Section 5 — Ideal customer');
+    b.push('Primary customer: ' + v('primary_customer'));
+    b.push('What draws them to you: ' + v('drawn_to'));
+    b.push('What it gives them: ' + v('what_it_gives'));
+    b.push('Secondary customer: ' + v('secondary_customer'));
+    b.push('Not for: ' + v('not_for'));
+    b.push('');
+    b.push('Section 6 — Messaging pillars');
+    for (var i = 1; i <= 5; i++) {
+      var idea = v('pillar_' + i + '_idea'), why = v('pillar_' + i + '_why');
+      if (idea !== '—' || why !== '—') b.push('  Pillar ' + i + ': ' + idea + ' — ' + why);
+    }
+    b.push('');
+    b.push('Section 7 — Personality & voice');
+    b.push('Voice attributes: ' + multi('voice_attr') + (v('voice_attr_custom') !== '—' ? ', ' + v('voice_attr_custom') : ''));
+    b.push('Should not come across as: ' + multi('voice_not') + (v('voice_not_custom') !== '—' ? ', ' + v('voice_not_custom') : ''));
+    b.push('Formality scale (1–5): ' + radio('formality'));
+    b.push('Writing habits: ' + v('writing_habits'));
+    b.push('Tone — Website/marketing: ' + v('tone_website'));
+    b.push('Tone — Welcoming a new customer: ' + v('tone_onboarding'));
+    b.push('Tone — Support & problems: ' + v('tone_support'));
+    b.push('Tone — Sales: ' + v('tone_sales'));
+    b.push('');
+    b.push('Section 8 — Lexicon');
+    b.push('Words to lead with: ' + v('words_use'));
+    b.push('Signature phrases: ' + v('signature_phrases'));
+    b.push('Words to never use: ' + v('words_avoid'));
+    b.push('Other off-limits: ' + v('off_limits'));
+    b.push('');
+    b.push('Section 9 — Boundaries & proof');
+    b.push('Boundaries: ' + v('boundaries'));
+    b.push('Claims to be careful with: ' + v('claims_careful'));
+    b.push('Proof points: ' + v('proof_points'));
+    b.push('');
+    b.push('Section 10 — Voice in practice');
+    b.push('Copy that sounds right: ' + v('copy_right'));
+    b.push('Copy that sounds wrong: ' + v('copy_wrong'));
+    b.push('Brands admired: ' + v('brands_admire'));
+    b.push('');
+    b.push('════════════════════════════════');
+    b.push('PART B — VISUAL IDENTITY');
+    b.push('════════════════════════════════');
+    b.push('');
+    b.push('Visual identity status: ' + radio('visual_identity_status'));
+    b.push('');
+    b.push('Section 11 — Color');
+    [['bg','Background'],['text','Primary text'],['sec','Secondary text'],['acc','Accent'],['rule','Rule/divider'],['other','Other']]
+      .forEach(function (r) {
+        var n = v('color_' + r[0] + '_name'), h = v('color_' + r[0] + '_hex'), u = v('color_' + r[0] + '_use');
+        if (n !== '—' || h !== '—') b.push('  ' + r[1] + ': ' + n + ' ' + h + ' — ' + u);
+      });
+    b.push('Accent note: ' + v('color_accent_note'));
+    if (v('print_values') !== '—') b.push('Print (CMYK/Pantone): ' + v('print_values'));
+    if (v('ui_states') !== '—') b.push('UI state colors: ' + v('ui_states'));
+    b.push('');
+    b.push('Section 11 — Typography');
+    [['display','Headings'],['body','Body'],['accent','Accent']].forEach(function (r) {
+      var f = v('type_' + r[0] + '_font');
+      if (f !== '—') b.push('  ' + r[1] + ': ' + f + ' | Weights: ' + v('type_' + r[0] + '_weights') + ' | Fallback: ' + v('type_' + r[0] + '_fallback'));
+    });
+    b.push('Font licence: ' + radio('font_licence'));
+    b.push('Font files: ' + v('font_files_note'));
+    b.push('');
+    b.push('Section 11 — Logo');
+    b.push('Logo status: ' + radio('logo_status'));
+    b.push('Logo variants: ' + v('logo_variants'));
+    b.push('Logo rules: ' + v('logo_rules'));
+    b.push('Logo files: ' + v('logo_files_note'));
+    b.push('Logo design requested: ' + checked('logo_design_requested'));
+    b.push('In-progress notes: ' + v('logo_progress_notes'));
+    b.push('');
+    b.push('Section 11 — Imagery');
+    b.push('Photography / illustration: ' + v('imagery_type'));
+    b.push('Imagery direction: ' + v('imagery_direction'));
+    b.push('');
+    b.push('════════════════════════════════');
+    b.push('PART C — LEGAL & SYSTEMS');
+    b.push('════════════════════════════════');
+    b.push('');
+    b.push('Section 12 — IP & legal');
+    b.push('Product/licence terms on file: ' + checked('ip_licence'));
+    b.push('Trademark/registered design on file: ' + checked('ip_trademark'));
+    b.push('Disclaimers on file: ' + checked('ip_disclaimer'));
+    b.push('Copyright line on file: ' + checked('ip_copyright'));
+    b.push('Attribution/credit on file: ' + checked('ip_attribution'));
+    b.push('Third-party statements on file: ' + checked('ip_thirdparty'));
+    b.push('Applies to: ' + v('ip_applies_to'));
+    b.push('IP documents: ' + v('ip_documents_note'));
+    b.push('');
+    b.push('Section 13 — Existing systems & channels');
+    b.push('Primary sales channel: ' + v('primary_channel'));
+    b.push('File naming system: ' + v('file_naming'));
+    b.push('Existing guidelines: ' + v('existing_guidelines'));
+    if (v('marketplace_rules') !== '—') b.push('Marketplace rules: ' + v('marketplace_rules'));
+    b.push('');
+    b.push('Section 14 — Onboarding');
+    b.push(v('onboarding_feeling') !== '—' ? 'Onboarding feeling: ' + v('onboarding_feeling') : 'Not applicable.');
+    b.push('');
+    b.push('════════════════════════════════');
+    b.push('PART D — WRAP-UP');
+    b.push('════════════════════════════════');
+    b.push('');
+    b.push('Decision-maker: ' + v('decision_maker'));
+    b.push('Additional assets: ' + v('additional_assets_note'));
+    b.push('Anything else: ' + v('anything_else'));
+    b.push('');
+    b.push('════════════════════════════════');
+    b.push('END OF INTAKE');
+    return b.join('\n');
+  }
+
+  /* ── events ── */
+  elNext.addEventListener('click', function () { go(cur + 1); });
+  elBack.addEventListener('click', function () { go(cur - 1, true); });
+
+  form.addEventListener('input', function () { save(); });
+  form.addEventListener('change', function () { save(); });
+
+  document.getElementById('restart').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    for (var s = 0; s < total - 1; s++) {
+      if (!validate(s)) { go(s, true); return; }
+    }
+
+    var brand = v('brand_name');
+    document.getElementById('email-subject').value = 'Brand Intake — ' + (brand !== '—' ? brand : 'New submission');
+    var re_ = document.getElementById('reply-to');
+    if (re_) re_.value = v('client_email') !== '—' ? v('client_email') : '';
+    document.getElementById('claude-block').value = buildBlock();
+
+    elSend.disabled = true;
+    elSend.textContent = 'Sending…';
+    elErr.classList.remove('show');
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(function (r) {
+      if (!r.ok) throw new Error('send failed');
+      try { localStorage.removeItem(KEY); } catch (err) {}
+      document.querySelector('.prog-wrap').style.display = 'none';
+      document.getElementById('resume').classList.remove('show');
+      form.style.display = 'none';
+      document.getElementById('done').style.display = 'block';
+      railBtns.forEach(function (b) { b.classList.remove('current'); b.classList.add('done'); });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    })
+    .catch(function () {
+      elSend.disabled = false;
+      elSend.textContent = 'Send intake';
+      elErrL.innerHTML = '<li>That didn\u2019t go through. Check your connection and try again \u2014 your answers are saved. If it keeps failing, use the button below to copy everything and paste it into an email to founders@scalablestudio.online.</li>';
+      elErr.classList.add('show');
+      document.getElementById('copyFallback').hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  document.getElementById('copyFallback').addEventListener('click', function () {
+    var btn = this;
+    var text = 'Brand: ' + v('brand_name') + '\nEmail: ' + v('client_email') + '\n\n' + buildBlock();
+    function done(ok) {
+      btn.textContent = ok ? 'Copied \u2014 paste it into an email to founders@scalablestudio.online' : 'Couldn\u2019t copy \u2014 select the page and copy manually';
+      setTimeout(function () { btn.textContent = 'Copy my answers instead'; }, 4000);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      done(false);
+    }
+  });
+
+  /* ── init ── */
+  var had = restore();
+  if (had) document.getElementById('resume').classList.add('show');
+  steps.forEach(function (s) { s.classList.remove('active'); });
+  steps[cur].classList.add('active');
+  visited[cur] = true;
+  paint();
+  if (cur === total - 1) buildReview();
+})();
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="5ddf6fc9-bac4-4f01-9154-0a2f101a2896" data-app-host="app.netlify.com" data-account-tier="free"></script>

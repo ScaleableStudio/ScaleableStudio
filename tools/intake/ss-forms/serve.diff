@@ -1,0 +1,62 @@
+--- a/revamp-online/deploy/serve.js	2026-12-20 02:32:40.188728556 +0000
++++ b/revamp-online/deploy/serve.js	2026-12-20 02:32:40.218412147 +0000
+@@ -6,7 +6,8 @@
+ //   node serve.js --test-mail   sends one test note with the current settings and exits (0 = sent).
+ //   node serve.js --api [port]  public form endpoint only (Ken 2026-12-03, for the live site on GitHub Pages): answers POST
+ //                               /api/contact from contact.json allowOrigins (CORS), and POST /api/enquiry (Sovereign Vanguard
+-//                               consultation form, SV #19, to dev@) from enquiry.allowOrigins; nothing else; default port 8793.
++//                               consultation form, SV #19, to dev@) from enquiry.allowOrigins, and POST /api/intake (Brand AI
++//                               Audit intake, to ops@) from intake.allowOrigins; nothing else; default port 8793.
+ //   node test-api.js            checks the endpoint locally with no mailbox password (nothing is ever sent).
+ 'use strict';
+ const http = require('http'), fs = require('fs'), path = require('path'), tls = require('tls'), os = require('os');
+@@ -151,6 +152,39 @@
+   });
+ }
+ 
++// ---- Brand AI Audit intake (Ken 2026-12-20): POST /api/intake -> CONTACT.intake.to (ops@) ----
++// Only for clients who bought the audit. Both consents are required (client data goes into AI tools only with
++// written consent; kept no longer than 24 months). Each valid intake is written to the private intake log first,
++// so nothing is lost if the mail server refuses; Liberty tools/retention removes entries after retentionMonths.
++function intake(req, res) {
++  const I = CONTACT.intake, L = I.limits;
++  readForm(req, res, I.bodyBytes || CONTACT.limits.bodyBytes, async val => {
++    if (val(CONTACT.trapField)) return json(res, 200, { ok: true }); // a robot filled the hidden field: say thanks, send nothing
++    const brand = val('brand_name').replace(/[\r\n]+/g, ' '), email = val('email').replace(/[\r\n]+/g, ''), body = val('intake');
++    if (!brand || brand.length > L.brandMax) return json(res, 400, { ok: false, error: 'Please add your brand name.', field: 'brand_name' });
++    if (email.length > L.emailMax || !/^[^\s@<>()",;]+@[^\s@<>()",;]+\.[a-z]{2,}$/i.test(email)) return json(res, 400, { ok: false, error: 'Please add an email address we can reply to.', field: 'client_email' });
++    if (!body || body.length > L.intakeMax) return json(res, 400, { ok: false, error: body ? 'The intake is too long. Please email it instead.' : 'The intake is empty.' });
++    if (!/^(on|true|yes|1)$/i.test(val('consent_ai')) || !/^(on|true|yes|1)$/i.test(val('consent_retention')))
++      return json(res, 400, { ok: false, error: 'Please tick both consent boxes before sending.', field: 'consent' });
++    const who = 'intake:' + (req.headers['cf-connecting-ip'] || req.socket.remoteAddress);
++    if (tooMany(who, L.perVisitorPerHour)) return json(res, 429, { ok: false, error: 'Too many sends in an hour. Please try again later.' });
++    const at = new Date().toISOString(), id = leadId(I.idPrefix || 'INT');
++    try { writeLead({ leadLog: I.log }, { event: 'intake', id, at, brand, email, consent: { ai: true, retention: true, at }, deleteAfterMonths: I.retentionMonths, intake: body }, true); }
++    catch (e) { console.error('intake: log not written: ' + e.message); }
++    const text = [`Intake: ${id}`, `Brand: ${brand}`, `From: <${email}>`, `Sent: ${at} from ${req.headers.origin} (Brand AI Audit intake)`,
++      'Consent to AI use: yes (ticked on the form)', `Consent to retention (up to ${I.retentionMonths} months): yes`, '', body, '',
++      '--', 'Reply to this email to answer the client directly.'].join('\n');
++    try {
++      await smtpSend({ from: I.from || CONTACT.from, fromName: I.fromName, to: I.to, replyTo: email, subject: `${I.subjectPrefix} ${brand} [${id}]`, text });
++      console.log('intake: sent (' + id + ')');
++      json(res, 200, { ok: true, id });
++    } catch (e) {
++      console.error('intake: not sent (' + id + ', kept in the intake log): ' + e.message);
++      json(res, e.code === 'NOCONFIG' ? 503 : 502, { ok: false, error: 'Your intake could not be sent just now. Your answers are saved: please try again in a little while.' });
++    }
++  });
++}
++
+ // ---- lead follow-up helpers (settings: contact.json enquiry.followUp; wording: the ack template file) ----
+ const ackSentTo = new Map(); // address -> time of the last acknowledgement (memory only), so the form can't be used to mail-bomb someone
+ function leadId(prefix = 'SV') {
+@@ -195,7 +229,8 @@
+ function api(req, res) {
+   let p; try { p = new URL(req.url, 'http://x').pathname; } catch { p = ''; }
+   const route = p === '/api/contact' ? { origins: CONTACT.allowOrigins, handle: contact }
+-    : CONTACT.enquiry && p === CONTACT.enquiry.path ? { origins: CONTACT.enquiry.allowOrigins, handle: enquiry } : null;
++    : CONTACT.enquiry && p === CONTACT.enquiry.path ? { origins: CONTACT.enquiry.allowOrigins, handle: enquiry }
++    : CONTACT.intake && p === CONTACT.intake.path ? { origins: CONTACT.intake.allowOrigins, handle: intake } : null;
+   if (!route) { res.writeHead(404, BASE); return res.end(); }
+   const origin = req.headers.origin || '', ok = (route.origins || []).includes(origin);
+   if (ok) { res.setHeader('access-control-allow-origin', origin); res.setHeader('vary', 'Origin'); }
