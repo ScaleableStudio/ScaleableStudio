@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /intake/
 
 Sitemap: https://scalablestudio.online/sitemap.xml
