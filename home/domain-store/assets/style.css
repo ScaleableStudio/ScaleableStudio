@@ -65,4 +65,4 @@ footer ul{list-style:none;padding:0;margin:24px 0 0;display:flex;gap:8px 24px;fl
 footer .small{font-size:15px;line-height:22px;margin:16px 0 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:820px){h1{font-size:32px;line-height:40px}h2{font-size:26px;line-height:34px}
-body{font-size:17px;line-height:27px}section{padding-block:64px}.hero{padding-block:64px 48px}.detail{grid-template-columns:1fr}.detail .buy{order:-1}}
+body{font-size:17px;line-height:27px}section{padding-block:64px}.hero{padding-block:64px 48px}.detail{grid-template-columns:minmax(0,1fr)}.detail .buy{order:-1}}
