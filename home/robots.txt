@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://scalablestudio.online/sitemap.xml
+Sitemap: https://scalablestudio.online/domain-store/sitemap.xml
