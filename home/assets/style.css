@@ -11,6 +11,8 @@
   --ss-zebra: #F7F7F5;
   --ss-label: #EDF1F4;
   --ss-white: #FFFFFF;
+  --ss-link: #1A5DAB;        /* Ken 2026-12-26: blue for links that must read as links (5.76:1 on cream) */
+  --ss-link-hover: #174E8C;
   --ss-font-heading: Georgia, 'Gelasio', 'Times New Roman', serif;
   --ss-font-body: 'Carlito', 'Calibri', Arial, sans-serif;
   --ss-space-1: 4px; --ss-space-2: 8px; --ss-space-3: 16px; --ss-space-4: 24px;
@@ -207,6 +209,8 @@ p { margin: 0 0 var(--ss-space-3); max-width: 70ch; }
 .text-link { font-weight: 700; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
 .text-link::after { content: "\2192"; transition: transform .3s var(--ease); }
 .text-link:hover::after { transform: translateX(4px); }
+.link-blue, .text-link.link-blue { color: var(--ss-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.link-blue:hover, .link-blue:focus-visible { color: var(--ss-link-hover); text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 
 /* the mark */
 .mark-layout { display: grid; grid-template-columns: 5fr 7fr; gap: var(--ss-space-7); align-items: center; }
