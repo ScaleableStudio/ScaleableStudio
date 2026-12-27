@@ -213,6 +213,8 @@ p { margin: 0 0 var(--ss-space-3); max-width: 70ch; }
 .link-blue:hover, .link-blue:focus-visible { color: var(--ss-link-hover); text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 .explore-label { margin: var(--ss-space-4) 0 var(--ss-space-2); }
 .explore-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ss-space-2); font-size: 18px; }
+.venture-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ss-space-3); }
+.venture-list .soon { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--ss-label); color: var(--ss-navy); font-size: 13px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
 
 /* the mark */
 .mark-layout { display: grid; grid-template-columns: 5fr 7fr; gap: var(--ss-space-7); align-items: center; }
