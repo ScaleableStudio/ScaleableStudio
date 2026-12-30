@@ -1,0 +1,21 @@
+Accessibility statement
+
+Item | Detail
+Effective date | December 12, 2026
+Entity | Scalable Studio System LLC, a Florida limited liability company
+Applies to | scalablestudio.online and related pages
+Contact | support@scalablestudio.ai
+Scalable Studio System LLC wants everyone to be able to use scalablestudio.online. Our site is built to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at Level AA.
+
+1. What we do
+- Use semantic page structure, real links and buttons, and a skip-to-content link
+- Choose text and background colors that meet AA contrast
+- Provide text alternatives for meaningful images, including our logo
+- Support keyboard navigation with visible focus outlines
+- Build layouts that adapt to phone, tablet and desktop screens
+
+2. Known limitations
+Some ebook kit files are designed PDFs and may not be fully accessible to screen readers. If you need a kit in another format, contact us and we will do our best to provide one. Pages and services run by third parties, such as our checkout provider, follow their own accessibility practices.
+
+3. Feedback
+If you run into a barrier on our site, please tell us. Email support@scalablestudio.ai with the page and the problem. We aim to reply within 3 business days and will work with you to provide the information or service another way.

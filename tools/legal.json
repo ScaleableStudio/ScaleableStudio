@@ -11,34 +11,139 @@
   "hub_note": "We count visits with Cloudflare Web Analytics. It sets no cookies and shows us totals, not who you are.",
   "_updates": "Corrections approved after the masters were locked: [text in the master, text on the site]. Remove a pair once the master carries the new wording.",
   "pages": [
-    { "file": "SS_DOMAIN_STORE_TERMS_OF_USE_V1.html", "slug": "terms-of-use", "old_url": "/legal/terms-of-use" },
-    { "file": "SS_DOMAIN_STORE_PRIVACY_POLICY_V1.html", "slug": "privacy-policy", "old_url": "/legal/privacy-policy",
-      "updates": { "date": "December 28, 2026", "replace": [
-        [
-          "<td>Hostinger</td><td>Website hosting and email</td>",
-          "<td>GitHub</td><td>Website hosting</td></tr><tr><td>Hostinger</td><td>Email</td>"
-        ],
-        [
-          "<td>Hostinger website statistics</td>",
-          "<td>Cloudflare Web Analytics</td>"
+    {
+      "file": "SS_DOMAIN_STORE_TERMS_OF_USE_V1.html",
+      "slug": "terms-of-use",
+      "old_url": "/legal/terms-of-use"
+    },
+    {
+      "file": "SS_DOMAIN_STORE_PRIVACY_POLICY_V1.html",
+      "slug": "privacy-policy",
+      "old_url": "/legal/privacy-policy",
+      "updates": {
+        "date": "December 28, 2026",
+        "replace": [
+          [
+            "<td>Hostinger</td><td>Website hosting and email</td>",
+            "<td>GitHub</td><td>Website hosting</td></tr><tr><td>Hostinger</td><td>Email</td>"
+          ],
+          [
+            "<td>Hostinger website statistics</td>",
+            "<td>Cloudflare Web Analytics</td>"
+          ]
         ]
-      ] } },
-    { "file": "SS_DOMAIN_PURCHASE_TERMS_V1.html", "slug": "domain-purchase-terms", "old_url": "/legal/domain-purchase-terms",
-      "updates": { "date": "December 26, 2026", "replace": [
-        [
-          "<p>You are buying the domain name from SCALABLE STUDIO SYSTEM LLC, a Florida limited liability company operating from North Carolina as Scalable Studio System. Domains are sold by Scalable Studio System on behalf of the registered owner.</p>",
-          "<p>Domains are offered for sale through Ann Boland, owner of SCALABLE STUDIO SYSTEM LLC, a Florida limited liability company operating from North Carolina as Scalable Studio System.</p>\n<p>Payments are secured by Escrow.com. Escrow.com transactions show the seller as Ann Boland, owner of Scalable Studio System LLC.</p>"
+      }
+    },
+    {
+      "file": "SS_DOMAIN_PURCHASE_TERMS_V1.html",
+      "slug": "domain-purchase-terms",
+      "old_url": "/legal/domain-purchase-terms",
+      "updates": {
+        "date": "December 26, 2026",
+        "replace": [
+          [
+            "<p>You are buying the domain name from SCALABLE STUDIO SYSTEM LLC, a Florida limited liability company operating from North Carolina as Scalable Studio System. Domains are sold by Scalable Studio System on behalf of the registered owner.</p>",
+            "<p>Domains are offered for sale through Ann Boland, owner of SCALABLE STUDIO SYSTEM LLC, a Florida limited liability company operating from North Carolina as Scalable Studio System.</p>\n<p>Payments are secured by Escrow.com. Escrow.com transactions show the seller as Ann Boland, owner of Scalable Studio System LLC.</p>"
+          ]
         ]
-      ] } },
-    { "file": "SS_DOMAIN_STORE_DISCLAIMER_V1.html", "slug": "disclaimer", "old_url": "/legal/disclaimer" },
-    { "file": "SS_DOMAIN_STORE_COOKIE_NOTICE_V1.html", "slug": "cookie-notice", "old_url": "/legal/cookie-notice",
-      "updates": { "date": "December 28, 2026", "replace": [
-        [
-          "We use Hostinger&#x27;s built-in website statistics, set up to avoid cookies</td><td>Yes, in your browser settings",
-          "We use Cloudflare Web Analytics, which sets no cookies</td><td>Yes, by blocking the script in your browser"
+      }
+    },
+    {
+      "file": "SS_DOMAIN_STORE_DISCLAIMER_V1.html",
+      "slug": "disclaimer",
+      "old_url": "/legal/disclaimer"
+    },
+    {
+      "file": "SS_DOMAIN_STORE_COOKIE_NOTICE_V1.html",
+      "slug": "cookie-notice",
+      "old_url": "/legal/cookie-notice",
+      "updates": {
+        "date": "December 28, 2026",
+        "replace": [
+          [
+            "We use Hostinger&#x27;s built-in website statistics, set up to avoid cookies</td><td>Yes, in your browser settings",
+            "We use Cloudflare Web Analytics, which sets no cookies</td><td>Yes, by blocking the script in your browser"
+          ]
         ]
-      ] } },
-    { "file": "SS_DOMAIN_STORE_ACCESSIBILITY_STATEMENT_V1.html", "slug": "accessibility", "old_url": "/legal/accessibility" }
+      }
+    },
+    {
+      "file": "SS_DOMAIN_STORE_ACCESSIBILITY_STATEMENT_V1.html",
+      "slug": "accessibility",
+      "old_url": "/legal/accessibility"
+    }
   ],
-  "footer_pages": ["home/index.html", "home/contact/index.html", "home/about/index.html", "home/404.html"]
+  "footer_pages": [
+    "home/index.html",
+    "home/contact/index.html",
+    "home/about/index.html",
+    "home/404.html"
+  ],
+  "main": {
+    "_about": "The studio's own policies: Ann's V2 texts of 2026-12-12 (Discord #4-ann, 'All have been updated'), kept word for word in tools/legal-main/. 'corrections' lists every change: [Ann's text, text on the site]. The effective date becomes the publication date.",
+    "source_dir": "tools/legal-main",
+    "published": "December 29, 2026",
+    "published_iso": "2026-12-29",
+    "contact": "support@scalablestudio.ai",
+    "removal": {
+      "text": "Data removal requests",
+      "href": "/legal/privacy-policy/#s7"
+    },
+    "pages": [
+      {
+        "file": "SS_LEGAL_PRIVACY_POLICY_V2.txt",
+        "slug": "privacy-policy",
+        "description": "What personal information Scalable Studio System collects, how it is used, and how to ask for it to be removed.",
+        "corrections": [
+          [
+            "The site uses cookies for basic functionality only. You can block or delete cookies in your browser settings; the site will still work.",
+            "This site sets no cookies. We count visits with Cloudflare Web Analytics, which sets no cookies and shows us totals, not who you are. Our fonts load from Google Fonts, so Google receives your IP address when a page loads."
+          ],
+          [
+            "Website host | Hosting the website",
+            "Website host (GitHub) | Hosting the website\nCloudflare | Visit counts, and hosting our client intake form\nGoogle Fonts | Loading the site's fonts"
+          ],
+          [
+            "- Purchase and tax records:",
+            "- Client intake form answers: also kept in our own private form records for up to 24 months\n- Purchase and tax records:"
+          ]
+        ]
+      },
+      {
+        "file": "SS_LEGAL_TERMS_OF_USE_V2.txt",
+        "slug": "terms-of-use",
+        "description": "The terms for using scalablestudio.online."
+      },
+      {
+        "file": "SS_LEGAL_REFUND_POLICY_V2.txt",
+        "slug": "refund-policy",
+        "description": "When ebook kits and client services can be refunded, and how to ask."
+      },
+      {
+        "file": "SS_LEGAL_EBOOK_KIT_PURCHASES_V2.txt",
+        "slug": "ebook-kit-purchases",
+        "description": "How ebook kits are licensed, sold and delivered."
+      },
+      {
+        "file": "SS_LEGAL_DISCLAIMER_V2.txt",
+        "slug": "disclaimer",
+        "description": "The limits of the guidance Scalable Studio System publishes.",
+        "corrections": [
+          [
+            "5. Errors and changes",
+            "5. Affiliate program\nWe run an affiliate program for our ebook kits through Payhip. People who recommend a kit may earn a commission when you buy through their link.\n\n6. Errors and changes"
+          ],
+          [
+            "6. Contact\n",
+            "7. Contact\n"
+          ]
+        ]
+      },
+      {
+        "file": "SS_LEGAL_ACCESSIBILITY_STATEMENT_V2.txt",
+        "slug": "accessibility",
+        "description": "How scalablestudio.online is built to be usable by everyone, and how to report a barrier."
+      }
+    ]
+  }
 }
