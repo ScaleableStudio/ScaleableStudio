@@ -1,0 +1,58 @@
+Privacy policy
+
+Item | Detail
+Effective date | December 12, 2026
+Entity | Scalable Studio System LLC, a Florida limited liability company
+Applies to | scalablestudio.online and related pages
+Contact | support@scalablestudio.ai
+Scalable Studio System LLC ("Scalable Studio System," "we," "us") operates scalablestudio.online and related pages. This policy explains what personal information we collect, how we use and share it, and the choices you have.
+
+1. Information we collect
+- Information you give us: your name, email address, business name, and anything you write when you contact us or complete a client intake.
+- Client brand materials: for Brand AI Audit clients, the brand documents, website content, screenshots and samples you share with us so we can do the work.
+- Purchase information: when you buy an ebook kit, our checkout provider (currently Payhip) collects your name, email and payment details. We receive your name, email and order details. We never see or store your full card number.
+
+2. How we use information
+- To reply to inquiries and deliver the services and products you request
+- To deliver ebook kit downloads and provide purchase support
+- To keep the site working and secure
+- To meet legal, tax and accounting obligations
+We do not sell your personal information, and we do not share it for cross-context behavioral advertising.
+
+3. How we use AI tools with your information
+We build and deliver our services using two AI providers: Claude (made by Anthropic) and ChatGPT (made by OpenAI). Client materials may be processed and kept in private projects in these tools to draft audits, brand manuals and governed production systems.
+Our settings do not allow your materials to be used to train these providers' AI models. We do not use any other AI platforms for client work, and we never reuse one client's materials for another client.
+
+4. Who we share information with
+We share information only with service providers that help us run the business, and only as needed for that purpose:
+Provider type | Purpose
+Checkout provider (Payhip) | Processing ebook kit orders and payments
+AI providers (Claude by Anthropic; ChatGPT by OpenAI) | Processing and storing client materials in private projects to deliver services
+File storage (GitHub, private projects) | Storing project and client files
+Website host | Hosting the website
+Email provider (Hostinger) | Business email and replies to inquiries
+Professional advisers | Legal, accounting and tax services
+We may also disclose information if required by law, to protect our rights, or as part of a sale or transfer of the business.
+
+5. Cookies and Do Not Track
+The site uses cookies for basic functionality only. You can block or delete cookies in your browser settings; the site will still work. Our site does not currently respond to Do Not Track browser signals.
+
+6. How long we keep information
+- Inquiries: up to 24 months after our last contact
+- Client materials: kept in private Claude and ChatGPT projects while we work, and removed from them when the project closes. Our copy in private GitHub projects is kept for up to 24 months after the project closes, or until you ask us to delete it, whichever comes first.
+- Purchase and tax records: as long as tax law requires, generally up to 7 years
+
+7. Your choices and rights
+You can ask us to show you, correct, or delete the personal information we hold about you. Email support@scalablestudio.ai with your request. We will respond within 30 days and may need to verify your identity. Depending on where you live, state law may give you additional rights; we will honor them as required.
+
+8. Security
+We use reasonable safeguards to protect your information, including access controls and reputable service providers. No method of transmission or storage is completely secure.
+
+9. Children
+The site is intended for adults running businesses. We do not knowingly collect information from children under 13. If you believe a child has given us information, contact us and we will delete it.
+
+10. Changes to this policy
+We will post any changes on this page and update the effective date. For significant changes, we will also notify clients by email.
+
+11. Contact
+Scalable Studio System LLC, a Florida limited liability company · support@scalablestudio.ai

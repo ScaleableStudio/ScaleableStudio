@@ -84,21 +84,55 @@ for (const p of cfg.pages) {
   links.push({ title, href: `/${cfg.store_path}/${p.slug}/` });
 }
 
+// The studio's own policies: Ann's plain-text documents (title, "Item | Detail" table, numbered sections, "-" lists).
+const text = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, m => `<a href="mailto:${m}">${m}</a>`);
+const mainLinks = cfg.main.pages.map(p => ({ ...p, href: `/${cfg.hub_path}/${p.slug}/`, title: read(path.join(cfg.main.source_dir, p.file)).split('\n')[0].trim() }));
+for (const p of mainLinks) {
+  let t = read(path.join(cfg.main.source_dir, p.file));
+  for (const [from, to] of p.corrections || []) {
+    if (t.split(from).length !== 2) throw new Error(`${p.file}: a correction does not match once: ${from}`);
+    t = t.replace(from, () => to);
+  }
+  if (!/Effective date \| [A-Za-z]+ \d+, \d{4}/.test(t)) throw new Error(`${p.file}: no effective date`);
+  t = t.replace(/Effective date \| [A-Za-z]+ \d+, \d{4}/, `Effective date | ${cfg.main.published}`);
+  const lines = t.trim().split('\n').slice(1), out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+    if (!l) continue;
+    const take = test => { const r = []; while (i < lines.length && test(lines[i])) r.push(lines[i++].trim()); i--; return r; };
+    if (l.includes(' | ')) {
+      const [head, ...rows] = take(x => x.includes(' | ')).map(r => r.split(' | ').map(text));
+      out.push(`<table>\n<thead><tr>${head.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>\n<tbody>\n${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('\n')}\n</tbody>\n</table>`);
+    } else if (l.startsWith('- ')) out.push(`<ul>\n${take(x => x.trim().startsWith('- ')).map(x => `<li>${text(x.slice(2))}</li>`).join('\n')}\n</ul>`);
+    else if (/^\d+\. /.test(l)) out.push(`<h2 id="s${l.match(/^\d+/)[0]}">${text(l)}</h2>`);
+    else out.push(`<p>${text(l)}</p>`);
+  }
+  let body = out.join('\n');
+  for (const q of mainLinks) if (q !== p) body = body.replace(new RegExp(`(our )(${q.title})(?= page|\\.)`, 'gi'), `$1<a href="${q.href}">$2</a>`);
+  write(`${cfg.hub_path}/${p.slug}/index.html`, page(`${cfg.hub_path}/${p.slug}`, p.title, p.description, 'Legal', p.title, body));
+}
+
 // The /legal/ hub.
-const hub = `<p class="meta">Last updated: ${cfg.published}</p>
+const hub = `<p class="meta">Last updated: ${cfg.main.published}</p>
 <p>SCALABLE STUDIO SYSTEM LLC is a Florida limited liability company operating from North Carolina as Scalable Studio System.</p>
+<h2>This website and our products</h2>
+<ul>
+${[...mainLinks, { title: cfg.main.removal.text, href: cfg.main.removal.href }].map(l => `<li><a href="${l.href}">${l.title}</a></li>`).join('\n')}
+</ul>
 <h2>Domain Store</h2>
 <ul>
 ${links.map(l => `<li><a href="${l.href}">${l.title}</a></li>`).join('\n')}
 </ul>
 <h2>Contact</h2>
 <p>${cfg.hub_note}</p>
-<p>Questions about these pages: <a href="mailto:${cfg.contact}">${cfg.contact}</a>.</p>`;
-write(`${cfg.hub_path}/index.html`, page(cfg.hub_path, 'Legal', 'Legal information and the domain store terms and policies of Scalable Studio System.', 'Legal', 'Legal information', hub));
+<p>Questions about this website, our ebook kits or our services: <a href="mailto:${cfg.main.contact}">${cfg.main.contact}</a>.</p>
+<p>Questions about the Domain Store: <a href="mailto:${cfg.contact}">${cfg.contact}</a>.</p>`;
+write(`${cfg.hub_path}/index.html`, page(cfg.hub_path, 'Legal', 'Privacy, terms, refunds, accessibility and domain store policies of Scalable Studio System.', 'Legal', 'Legal information', hub));
 
 // Footer link on every page (after Contact), and the sitemap.
 const legalLink = `<a href="/${cfg.hub_path}/">Legal</a>`;
-for (const f of [...cfg.footer_pages, ...links.map(l => `home${l.href}index.html`), `home/${cfg.hub_path}/index.html`]) {
+for (const f of [...cfg.footer_pages, ...mainLinks.map(l => `home${l.href}index.html`), ...links.map(l => `home${l.href}index.html`), `home/${cfg.hub_path}/index.html`]) {
   const file = path.resolve(root, f);
   if (!fs.existsSync(file)) continue;
   let h = lf(fs.readFileSync(file, 'utf8'));
@@ -110,9 +144,9 @@ for (const f of [...cfg.footer_pages, ...links.map(l => `home${l.href}index.html
   write(path.relative(path.join(root, 'home'), file).replace(/\\/g, '/'), h);
 }
 let sm = read('home/sitemap.xml');
-for (const u of [`/${cfg.hub_path}/`, ...links.map(l => l.href)]) {
+for (const [u, day] of [[`/${cfg.hub_path}/`, cfg.main.published_iso], ...mainLinks.map(l => [l.href, cfg.main.published_iso]), ...links.map(l => [l.href, cfg.published_iso])]) {
   const loc = `${cfg.site}${u}`;
-  if (!sm.includes(`<loc>${loc}</loc>`)) sm = sm.replace('</urlset>', `  <url><loc>${loc}</loc><lastmod>${cfg.published_iso}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n</urlset>`);
+  if (!sm.includes(`<loc>${loc}</loc>`)) sm = sm.replace('</urlset>', `  <url><loc>${loc}</loc><lastmod>${day}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n</urlset>`);
 }
 write('sitemap.xml', sm);
 
