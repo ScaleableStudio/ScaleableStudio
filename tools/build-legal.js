@@ -3,7 +3,7 @@
 // cross-links at /legal/domain-store/<slug>/, and wrap it in the site template (header, footer, styles of the Contact
 // page). Also writes the /legal/ hub, adds a "Legal" footer link to every page and the URLs to the sitemap.
 // The wording comes from the masters, plus the approved corrections listed in tools/legal.json (updates, hub_note).
-// The visitor counter at the end of the template page is kept. Usage (from the repository root): node tools/build-legal.js [--check]
+// The visitor counter and the Metricool tag at the end of the template page are kept. Usage (from the repository root): node tools/build-legal.js [--check]
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -32,7 +32,9 @@ tpl = tpl.slice(0, ms) + '%%MAIN%%' + tpl.slice(me);
 const siteJs = '<script src="/assets/site.js" defer></script>';
 const counter = (tpl.match(/<!-- Cloudflare Web Analytics -->.*<!-- End Cloudflare Web Analytics -->/) || [])[0];
 if (!counter) throw new Error(`${cfg.template}: the visitor counter is missing`);
-tpl = tpl.slice(0, tpl.indexOf(siteJs) + siteJs.length) + `\n${counter}\n</body>\n</html>\n`;
+const metricool = (tpl.match(/<!-- Metricool -->.*<!-- End Metricool -->/) || [])[0];
+if (!metricool) throw new Error(`${cfg.template}: the Metricool tag is missing (node tools/add-tracker.js)`);
+tpl = tpl.slice(0, tpl.indexOf(siteJs) + siteJs.length) + `\n${counter}\n${metricool}\n</body>\n</html>\n`;
 tpl = tpl.replace(' aria-current="page"', '');
 
 function page(urlPath, title, description, eyebrow, h1, body) {
